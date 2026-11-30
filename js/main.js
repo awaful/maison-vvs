@@ -314,7 +314,7 @@ function applyVariantContent(variant) {
   variantName.textContent = variant.name;
   variantSpec.textContent = variant.spec;
   descEl.textContent = variant.desc;
-  priceEl.textContent = formatPrice(variant.price);
+  if (priceEl) priceEl.textContent = formatPrice(variant.price);
   sideSpecLabel.textContent = variant.sideLabel;
   sideSpecValue.textContent = variant.sideValue;
   sideSpecMeta.textContent = variant.sideMeta;
@@ -565,7 +565,7 @@ async function triggerAddToCart() {
 
   isBusy = true;
   clearAutoplay();
-  buyBtn.disabled = true;
+  if (buyBtn) buyBtn.disabled = true;
 
   const activeFig = figures[currentIndex];
   const mediaRect = activeFig.media.getBoundingClientRect();
@@ -625,7 +625,7 @@ async function triggerAddToCart() {
   await wait(300);
   await sideSpecOut(850);
 
-  buyBtn.disabled = false;
+  if (buyBtn) buyBtn.disabled = false;
   isBusy = false;
 
   if (queuedDirection !== null) {
@@ -1543,17 +1543,17 @@ window.addEventListener('keydown', (e) => {
 prevBtn.addEventListener('click', () => switchVariant(-1));
 nextBtn.addEventListener('click', () => switchVariant(1));
 
-qtyMinus.addEventListener('click', () => {
+qtyMinus?.addEventListener('click', () => {
   quantity = Math.max(1, quantity - 1);
-  qtyValue.textContent = String(quantity);
+  if (qtyValue) qtyValue.textContent = String(quantity);
 });
 
-qtyPlus.addEventListener('click', () => {
+qtyPlus?.addEventListener('click', () => {
   quantity = Math.min(9, quantity + 1);
-  qtyValue.textContent = String(quantity);
+  if (qtyValue) qtyValue.textContent = String(quantity);
 });
 
-buyBtn.addEventListener('click', () => triggerAddToCart());
+buyBtn?.addEventListener('click', () => triggerAddToCart());
 cartBtn.addEventListener('click', openVaultDrawer);
 
 document.getElementById('search-btn').addEventListener('click', () => {
@@ -1655,8 +1655,8 @@ function openAtelierModal() {
   );
 }
 
-document.getElementById('fitting-btn').addEventListener('click', openFittingModal);
-document.getElementById('client-btn').addEventListener('click', openConciergeModal);
+document.getElementById('fitting-btn')?.addEventListener('click', openFittingModal);
+document.getElementById('client-btn')?.addEventListener('click', openConciergeModal);
 
 inventoryClose.addEventListener('click', closeOverlays);
 
