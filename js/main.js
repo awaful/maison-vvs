@@ -129,11 +129,22 @@ const modalBody = document.getElementById('modal-body');
 const inventoryOverlay = document.getElementById('inventory-overlay');
 const inventoryClose = document.getElementById('inventory-close');
 const inventoryGrid = document.getElementById('inventory-grid');
-const inventoryKpis = document.getElementById('inventory-kpis');
+const inventoryCount = document.getElementById('inventory-count');
 const inventoryFilters = document.getElementById('inventory-filters');
 const invSearchInput = document.getElementById('inv-search');
 const invSortSelect = document.getElementById('inv-sort');
 const invStockToggle = document.getElementById('inv-stock-toggle');
+const invMaterialFilters = document.getElementById('inv-material-filters');
+const invPriceFilters = document.getElementById('inv-price-filters');
+const invResetFilters = document.getElementById('inv-reset-filters');
+const colSidebar = document.getElementById('col-sidebar');
+const colDrawerBackdrop = document.getElementById('col-drawer-backdrop');
+const colMobileFilterBtn = document.getElementById('col-mobile-filter-btn');
+const colDrawerClose = document.getElementById('col-drawer-close');
+const colDrawerApply = document.getElementById('col-drawer-apply');
+const colMobileFilterBadge = document.getElementById('col-mobile-filter-badge');
+const colMobileCats = document.getElementById('col-mobile-cats');
+const colViewToggle = document.getElementById('col-view-toggle');
 
 const invDossier = document.getElementById('inv-dossier');
 const dossierClose = document.getElementById('dossier-close');
@@ -756,6 +767,9 @@ let invCategory = 'all';
 let invQuery = '';
 let invSort = 'featured';
 let invOnlyInStock = false;
+let invMetal = 'all';
+let invPriceRange = 'all';
+let invViewMode = 'grid';
 let activeDossierSku = null;
 
 function setActiveNav(target) {
@@ -879,11 +893,35 @@ function closeMobileSidebar() {
   }, 340);
 }
 
+function closeColDrawer() {
+  if (colSidebar) colSidebar.classList.remove('drawer-open');
+  if (colDrawerBackdrop) {
+    colDrawerBackdrop.classList.remove('open');
+    setTimeout(() => {
+      if (colSidebar && !colSidebar.classList.contains('drawer-open')) {
+        colDrawerBackdrop.hidden = true;
+      }
+    }, 260);
+  }
+  if (colMobileFilterBtn) colMobileFilterBtn.setAttribute('aria-expanded', 'false');
+}
+
+function openColDrawer() {
+  if (!colSidebar) return;
+  if (colDrawerBackdrop) {
+    colDrawerBackdrop.hidden = false;
+    requestAnimationFrame(() => colDrawerBackdrop.classList.add('open'));
+  }
+  colSidebar.classList.add('drawer-open');
+  if (colMobileFilterBtn) colMobileFilterBtn.setAttribute('aria-expanded', 'true');
+}
+
 function closeOverlays() {
   modalOpen = false;
   closeMobileSidebar();
+  closeColDrawer();
   closePieceDossier();
-  body.classList.remove('inventory-open');
+  body.classList.remove('inventory-open', 'collection-light');
   vaultBackdrop.classList.remove('open');
   vaultDrawer.classList.remove('open');
   luxuryModal.classList.remove('open');
@@ -904,41 +942,75 @@ function closeOverlays() {
   scheduleAutoplay();
 }
 
-function updateFilterIndicator() {
-  const indicator = inventoryFilters ? inventoryFilters.querySelector('.col-filter-indicator') : null;
-  const activeBtn = inventoryFilters ? inventoryFilters.querySelector('.col-filter.active') : null;
-  if (!indicator || !activeBtn) return;
-  const padLeft = parseFloat(getComputedStyle(activeBtn).paddingLeft) || 0;
-  const padRight = parseFloat(getComputedStyle(activeBtn).paddingRight) || 0;
-  const left = activeBtn.offsetLeft + padLeft;
-  const width = Math.max(16, activeBtn.offsetWidth - padLeft - padRight);
-  indicator.style.width = `${width}px`;
-  indicator.style.transform = `translateX(${left}px)`;
+function setCategoryFilter(cat) {
+  invCategory = cat;
+  if (inventoryFilters) {
+    inventoryFilters.querySelectorAll('[data-cat]').forEach((b) => {
+      const active = b.getAttribute('data-cat') === cat;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-selected', String(active));
+    });
+  }
+  if (colMobileCats) {
+    colMobileCats.querySelectorAll('[data-cat]').forEach((b) => {
+      b.classList.toggle('active', b.getAttribute('data-cat') === cat);
+    });
+  }
+  renderInventory();
+}
+
+function resetAllFilters() {
+  invCategory = 'all';
+  invQuery = '';
+  invOnlyInStock = false;
+  invMetal = 'all';
+  invPriceRange = 'all';
+  if (invSearchInput) invSearchInput.value = '';
+  if (invStockToggle) {
+    invStockToggle.classList.remove('active');
+    invStockToggle.setAttribute('aria-pressed', 'false');
+  }
+  if (invMaterialFilters) {
+    invMaterialFilters.querySelectorAll('[data-metal]').forEach((b) => {
+      const active = b.getAttribute('data-metal') === 'all';
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-checked', String(active));
+    });
+  }
+  if (invPriceFilters) {
+    invPriceFilters.querySelectorAll('[data-price]').forEach((b) => {
+      const active = b.getAttribute('data-price') === 'all';
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-checked', String(active));
+    });
+  }
+  setCategoryFilter('all');
+}
+
+function matchPriceRange(price, range) {
+  if (range === 'under-8000') return price < 8000;
+  if (range === '8000-9500') return price >= 8000 && price <= 9500;
+  if (range === '9500-plus') return price > 9500;
+  return true;
 }
 
 function renderInventory() {
-  const totalPieces = INVENTORY.reduce((sum, item) => sum + item.stock, 0);
-  const totalCarats = INVENTORY.reduce((sum, item) => sum + item.carats * item.stock, 0);
-  const totalValuation = INVENTORY.reduce((sum, item) => sum + item.price * item.stock, 0);
-  inventoryKpis.innerHTML = `
-    <div class="col-kpi">
-      <span class="col-kpi-value">${totalPieces}</span>
-      <span class="col-kpi-label">In Vault</span>
-    </div>
-    <div class="col-kpi">
-      <span class="col-kpi-value">${totalCarats.toFixed(1)} CT</span>
-      <span class="col-kpi-label">VVS1 Total</span>
-    </div>
-    <div class="col-kpi">
-      <span class="col-kpi-value">${formatPrice(totalValuation)}</span>
-      <span class="col-kpi-label">Valuation</span>
-    </div>
-  `;
+  // Update category counts dynamically
+  const catCounts = { all: INVENTORY.length };
+  INVENTORY.forEach((item) => {
+    catCounts[item.category] = (catCounts[item.category] || 0) + 1;
+  });
+  document.querySelectorAll('[data-cat-count]').forEach((el) => {
+    const key = el.getAttribute('data-cat-count');
+    el.textContent = String(catCounts[key] || 0);
+  });
 
   const q = invQuery.trim().toLowerCase();
   let list = INVENTORY.filter((item) => {
     const matchCat = invCategory === 'all' || item.category === invCategory;
     const matchStock = !invOnlyInStock || item.stock > 0;
+    const matchMetal = invMetal === 'all' || item.metal === invMetal;
+    const matchPrice = matchPriceRange(item.price, invPriceRange);
     const matchQuery =
       !q ||
       item.name.toLowerCase().includes(q) ||
@@ -946,37 +1018,64 @@ function renderInventory() {
       item.metal.toLowerCase().includes(q) ||
       item.spec.toLowerCase().includes(q) ||
       item.certId.toLowerCase().includes(q);
-    return matchCat && matchStock && matchQuery;
+    return matchCat && matchStock && matchMetal && matchPrice && matchQuery;
   });
 
   if (invSort === 'price-desc') list = [...list].sort((a, b) => b.price - a.price);
   else if (invSort === 'price-asc') list = [...list].sort((a, b) => a.price - b.price);
   else if (invSort === 'carat-desc') list = [...list].sort((a, b) => b.carats - a.carats);
 
+  if (inventoryCount) {
+    inventoryCount.textContent = `${list.length} ${list.length === 1 ? 'piece' : 'pieces'}`;
+  }
+
+  // Active filter count for reset button & mobile badge
+  const activeCount =
+    (invCategory !== 'all' ? 1 : 0) +
+    (invOnlyInStock ? 1 : 0) +
+    (invMetal !== 'all' ? 1 : 0) +
+    (invPriceRange !== 'all' ? 1 : 0) +
+    (q ? 1 : 0);
+
+  if (invResetFilters) invResetFilters.hidden = activeCount === 0;
+  if (colMobileFilterBadge) {
+    colMobileFilterBadge.hidden = activeCount === 0;
+    colMobileFilterBadge.textContent = String(activeCount);
+  }
+  if (colDrawerApply) {
+    colDrawerApply.textContent = `View ${list.length} ${list.length === 1 ? 'Piece' : 'Pieces'}`;
+  }
+
+  inventoryGrid.classList.toggle('view-list', invViewMode === 'list');
+
   if (list.length === 0) {
-    inventoryGrid.innerHTML = '<div class="col-empty">No pieces match your current selection. Clear your search to view the archive.</div>';
+    inventoryGrid.innerHTML = '<div class="col-empty">No pieces match your current selection. Reset filters to view the full showroom.</div>';
     return;
   }
+
+  const catLabels = { grillz: 'Grillz', watches: 'Timepieces', rings: 'Rings', chains: 'Chains' };
 
   inventoryGrid.innerHTML = list
     .map((item, idx) => {
       const stockClass = item.stock === 0 ? 'out' : item.stock === 1 ? 'low' : '';
       const stockText =
         item.stock === 0 ? 'Allocated' : item.stock === 1 ? '1 of 1' : `${item.stock} Available`;
-      const delay = prefersReducedMotion ? 0 : Math.min(idx * 55, 330);
+      const delay = prefersReducedMotion ? 0 : Math.min(idx * 45, 270);
 
       return `
         <article class="col-card" style="transition-delay: ${delay}ms">
           <div class="col-card-stage" data-inv-dossier="${item.sku}" title="Inspect gemological dossier">
             <div class="col-card-stage-bg" aria-hidden="true"></div>
-            <span class="col-card-status ${stockClass}">
-              <span class="col-status-dot" aria-hidden="true"></span>
-              ${stockText}
-            </span>
             <img class="col-card-img" src="${item.img}" alt="${item.name}" loading="lazy">
           </div>
           <div class="col-card-body">
-            <div class="col-card-meta">${item.sku} · ${item.category}</div>
+            <div class="col-card-top-meta">
+              <span class="col-card-cat">${catLabels[item.category] || item.category}</span>
+              <span class="col-card-avail ${stockClass}">
+                <span class="col-status-dot" aria-hidden="true"></span>
+                ${stockText}
+              </span>
+            </div>
             <h3 class="col-card-name">${item.name}</h3>
             <div class="col-card-spec">${item.metal} · ${item.carats} CT · ${item.clarity}</div>
             <div class="col-card-foot">
@@ -1021,13 +1120,12 @@ function renderInventory() {
       openPieceDossier(el.getAttribute('data-inv-dossier'));
     });
   });
-
-  requestAnimationFrame(updateFilterIndicator);
 }
 
 function openTabOverlay(tabName, subjectPreset) {
   clearAutoplay();
   modalOpen = true;
+  closeColDrawer();
   closePieceDossier();
   vaultDrawer.hidden = true;
   vaultDrawer.classList.remove('open');
@@ -1058,15 +1156,12 @@ function openTabOverlay(tabName, subjectPreset) {
   if (!targetEl) return;
 
   body.classList.add('inventory-open');
+  body.classList.toggle('collection-light', tabName === 'collection');
   setActiveNav(tabName);
   targetEl.hidden = false;
   targetEl.scrollTop = 0;
   requestAnimationFrame(() => {
     targetEl.classList.add('open');
-    if (tabName === 'collection') {
-      updateFilterIndicator();
-      setTimeout(updateFilterIndicator, 60);
-    }
   });
 }
 
@@ -1586,15 +1681,68 @@ window.addEventListener('keydown', (e) => {
 
 inventoryFilters.querySelectorAll('[data-cat]').forEach((btn) => {
   btn.addEventListener('click', () => {
-    invCategory = btn.getAttribute('data-cat');
-    inventoryFilters.querySelectorAll('[data-cat]').forEach((b) => {
-      const active = b === btn;
-      b.classList.toggle('active', active);
-      b.setAttribute('aria-selected', String(active));
-    });
-    renderInventory();
+    setCategoryFilter(btn.getAttribute('data-cat'));
   });
 });
+
+if (colMobileCats) {
+  colMobileCats.querySelectorAll('[data-cat]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      setCategoryFilter(btn.getAttribute('data-cat'));
+    });
+  });
+}
+
+if (invMaterialFilters) {
+  invMaterialFilters.querySelectorAll('[data-metal]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      invMetal = btn.getAttribute('data-metal');
+      invMaterialFilters.querySelectorAll('[data-metal]').forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-checked', String(active));
+      });
+      renderInventory();
+    });
+  });
+}
+
+if (invPriceFilters) {
+  invPriceFilters.querySelectorAll('[data-price]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      invPriceRange = btn.getAttribute('data-price');
+      invPriceFilters.querySelectorAll('[data-price]').forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-checked', String(active));
+      });
+      renderInventory();
+    });
+  });
+}
+
+if (invResetFilters) {
+  invResetFilters.addEventListener('click', resetAllFilters);
+}
+
+if (colViewToggle) {
+  colViewToggle.querySelectorAll('[data-view]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      invViewMode = btn.getAttribute('data-view');
+      colViewToggle.querySelectorAll('[data-view]').forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-pressed', String(active));
+      });
+      renderInventory();
+    });
+  });
+}
+
+if (colMobileFilterBtn) colMobileFilterBtn.addEventListener('click', openColDrawer);
+if (colDrawerClose) colDrawerClose.addEventListener('click', closeColDrawer);
+if (colDrawerApply) colDrawerApply.addEventListener('click', closeColDrawer);
+if (colDrawerBackdrop) colDrawerBackdrop.addEventListener('click', closeColDrawer);
 
 invSearchInput.addEventListener('input', (e) => {
   invQuery = e.target.value;
@@ -1656,7 +1804,6 @@ document.querySelectorAll('[data-nav]').forEach((link) => {
 
 window.addEventListener('resize', () => {
   computeScale();
-  if (isInventoryOpen()) updateFilterIndicator();
 });
 
 /* ==========================================================================
