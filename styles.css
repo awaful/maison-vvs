@@ -2054,10 +2054,11 @@ body.collection-light .cart-badge {
   overflow: hidden;
   opacity: 0;
   transform: translateY(14px);
+  transform-style: preserve-3d;
   transition:
     opacity 0.4s var(--ease-apple),
-    transform 0.42s var(--ease-apple),
-    box-shadow 0.35s var(--ease-apple),
+    transform 0.25s var(--ease-spring),
+    box-shadow 0.25s ease,
     border-color 0.25s ease;
 }
 
@@ -2067,9 +2068,9 @@ body.collection-light .cart-badge {
 }
 
 .col-card:hover {
-  transform: translateY(-3px);
-  border-color: rgba(17, 17, 20, 0.12);
-  box-shadow: 0 16px 36px rgba(17, 17, 20, 0.065);
+  transform: translateY(-8px);
+  border-color: rgba(17, 17, 20, 0.16);
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.08);
 }
 
 /* Image Stage */
@@ -2105,12 +2106,12 @@ body.collection-light .cart-badge {
   max-height: 100%;
   object-fit: contain;
   filter: drop-shadow(0 12px 22px rgba(17, 17, 20, 0.11));
-  transition: transform 0.5s var(--ease-apple), filter 0.4s var(--ease-apple);
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), filter 0.35s ease;
   will-change: transform;
 }
 
 .col-card:hover .col-card-img {
-  transform: scale(1.035);
+  transform: scale(1.05);
   filter: drop-shadow(0 16px 28px rgba(17, 17, 20, 0.15));
 }
 
@@ -3888,41 +3889,9 @@ body.collection-light .luxury-toast {
   z-index: 0;
 }
 
-/* ---- We-jewelry style card entry animation ---- */
-@keyframes cardSlideUp {
-  from {
-    opacity: 0;
-    transform: translateY(22px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.col-card.visible {
-  animation: cardSlideUp 0.52s var(--ease-apple) forwards;
-}
-
-/* Stagger delays for each card via nth-child */
-.col-card:nth-child(1)  { animation-delay: 0.04s; }
-.col-card:nth-child(2)  { animation-delay: 0.09s; }
-.col-card:nth-child(3)  { animation-delay: 0.14s; }
-.col-card:nth-child(4)  { animation-delay: 0.19s; }
-.col-card:nth-child(5)  { animation-delay: 0.24s; }
-.col-card:nth-child(6)  { animation-delay: 0.29s; }
-.col-card:nth-child(7)  { animation-delay: 0.32s; }
-.col-card:nth-child(8)  { animation-delay: 0.35s; }
-.col-card:nth-child(9)  { animation-delay: 0.37s; }
-
-/* ---- Collection card hover: refined lift + inner glow ---- */
+/* ---- Collection card: will-change for smooth 3D tilt (we-jewelry) ---- */
 .col-card {
   will-change: transform, box-shadow;
-}
-
-.col-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 20px 44px rgba(17, 17, 20, 0.08), 0 1px 2px rgba(17, 17, 20, 0.04);
 }
 
 /* ---- About showroom hero: white card, light shadow ---- */
