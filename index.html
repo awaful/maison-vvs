@@ -91,113 +91,95 @@
     </div>
   </aside>
 
-  <!-- Showrom Showcase Hero (Product-First Two-Column Architecture) -->
+  <!-- Full-Screen Scroll-Independent Hero -->
   <main class="hero" id="hero" aria-label="Bespoke Moissanite Jewelry Showcase">
-    <div class="hero-shell">
+    <div class="frame" id="frame">
+      <!-- Giant condensed headline word BEHIND the jewelry (z-index: 1) -->
+      <div class="word word-back" id="word-back" aria-hidden="true">GRILLZ</div>
 
-      <!-- Left: Studio Product Stage -->
-      <section class="hero-stage-card" aria-label="Jewelry Stage">
-        <div class="hero-stage-aura" id="hero-stage-aura" aria-hidden="true"></div>
-        <div class="contact-shadow" id="contact-shadow" aria-hidden="true"></div>
+      <!-- Contact shadow beneath the piece (z-index: 2) -->
+      <div class="contact-shadow" id="contact-shadow" aria-hidden="true"></div>
 
-        <div class="product-stage" id="product-stage">
-          <div class="product-figure" id="figure-0">
-            <img class="product-img" src="assets/grillz.png" alt="Diamond Grillz in 18K White Gold and VVS1 Moissanite" draggable="false">
-            <div class="moissanite-sheen" aria-hidden="true"></div>
-          </div>
-          <div class="product-figure" id="figure-1">
-            <img class="product-img" src="assets/watch.png" alt="Iced Out Tourbillon Watch in 950 Platinum and VVS1 Moissanite" draggable="false">
-            <div class="moissanite-sheen" aria-hidden="true"></div>
-          </div>
-          <div class="product-figure" id="figure-2">
-            <img class="product-img" src="assets/ring.png" alt="Bespoke VVS1 Moissanite Cushion Signet Ring in 950 Platinum" draggable="false">
-            <div class="moissanite-sheen" aria-hidden="true"></div>
-          </div>
+      <!-- Secondary editorial provenance element (z-index: 3) -->
+      <aside class="side-spec" id="side-spec" aria-label="Gemological specifications">
+        <div class="side-spec-rule"></div>
+        <div class="side-spec-label" id="side-spec-label">GRA CERTIFIED</div>
+        <div class="side-spec-value" id="side-spec-value">14.5 CT · VVS1</div>
+        <div class="side-spec-meta" id="side-spec-meta">RI 2.65 · 18K WG</div>
+      </aside>
+
+      <!-- Hero Jewelry Figure Stage (z-index: 4) -->
+      <div class="product-stage" id="product-stage">
+        <div class="product-figure" id="figure-0">
+          <img class="product-img" src="assets/grillz.png" alt="Diamond Grillz in 18K White Gold and VVS1 Moissanite" draggable="false">
+          <div class="moissanite-sheen" aria-hidden="true"></div>
         </div>
-
-        <!-- Integrated Stage Switcher -->
-        <div class="hero-stage-bar">
-          <div class="hero-variant-tabs" role="tablist" aria-label="Featured pieces">
-            <button type="button" class="hero-variant-tab active" data-hero-variant="0" role="tab" aria-selected="true">Grillz</button>
-            <button type="button" class="hero-variant-tab" data-hero-variant="1" role="tab" aria-selected="false">Timepiece</button>
-            <button type="button" class="hero-variant-tab" data-hero-variant="2" role="tab" aria-selected="false">Signet Ring</button>
-          </div>
-          <div class="arrows rise" role="group" aria-label="Product navigation">
-            <button type="button" class="arrow-btn" id="prev-btn" aria-label="Previous piece">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M14.5 6l-6 6 6 6" />
-              </svg>
-            </button>
-            <div class="variant-dots" id="variant-dots" aria-hidden="true">
-              <span class="dot active"></span>
-              <span class="dot"></span>
-              <span class="dot"></span>
-            </div>
-            <button type="button" class="arrow-btn" id="next-btn" aria-label="Next piece">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M9.5 6l6 6-6 6" />
-              </svg>
-            </button>
-          </div>
+        <div class="product-figure" id="figure-1">
+          <img class="product-img" src="assets/watch.png" alt="Iced Out Tourbillon Watch in 950 Platinum and VVS1 Moissanite" draggable="false">
+          <div class="moissanite-sheen" aria-hidden="true"></div>
         </div>
-      </section>
-
-      <!-- Right: Integrated Product Info & Commerce -->
-      <section class="hero-info-panel" aria-live="polite">
-        <div class="hero-info-top">
-          <span class="edition-pill" id="edition-pill">BESPOKE · VVS1 D-COLOR</span>
-          <a href="#collection" class="hero-archive-link" data-nav="collection">Browse Archive →</a>
+        <div class="product-figure" id="figure-2">
+          <img class="product-img" src="assets/ring.png" alt="Bespoke VVS1 Moissanite Cushion Signet Ring in 950 Platinum" draggable="false">
+          <div class="moissanite-sheen" aria-hidden="true"></div>
         </div>
+      </div>
 
+      <!-- Giant condensed headline word IN FRONT of lower jewelry section (z-index: 6) -->
+      <div class="word word-front" id="word-front" aria-hidden="true">CULTURE</div>
+
+      <!-- Variant Info Block (z-index: 8) -->
+      <section class="variant-block rise" aria-live="polite">
+        <span class="edition-pill" id="edition-pill">BESPOKE · VVS1 D-COLOR</span>
         <div class="variant-swap" id="variant-swap">
           <h1 class="variant-name" id="variant-name">Diamond Grillz</h1>
           <p class="variant-spec" id="variant-spec">18K White Gold + 14.5ct VVS1 Moissanite</p>
         </div>
-
-        <p class="description" id="description">
-          Hand-cast 18K white gold dental architecture set with 420+ hand-selected D-color VVS1 Moissanite stones. Engineered for mirror-grade brilliance and an exact custom impression.
-        </p>
-
-        <aside class="side-spec" id="side-spec" aria-label="Gemological specifications">
-          <div class="hero-spec-cell">
-            <span class="hero-spec-k">Certification</span>
-            <strong class="side-spec-label" id="side-spec-label">GRA CERTIFIED</strong>
-          </div>
-          <div class="hero-spec-cell">
-            <span class="hero-spec-k">Calibration</span>
-            <strong class="side-spec-value" id="side-spec-value">14.5 CT · VVS1</strong>
-          </div>
-          <div class="hero-spec-cell">
-            <span class="hero-spec-k">Architecture</span>
-            <strong class="side-spec-meta" id="side-spec-meta">RI 2.65 · 18K WG</strong>
-          </div>
-        </aside>
-
-        <div class="hero-commerce rise">
-          <div class="hero-commerce-top">
-            <div>
-              <span class="hero-price-label">Vault Allocation</span>
-              <div class="price" id="price" aria-live="polite">$7,400</div>
-            </div>
-            <div class="stepper" role="group" aria-label="Quantity selector">
-              <button type="button" class="step-btn" id="qty-minus" aria-label="Decrease quantity">−</button>
-              <span class="qty-value" id="qty-value" aria-live="polite">1</span>
-              <button type="button" class="step-btn" id="qty-plus" aria-label="Increase quantity">+</button>
-            </div>
-          </div>
-
-          <div class="hero-commerce-actions">
-            <button type="button" class="buy-btn" id="buy-btn">Add to Cart</button>
-            <div class="hero-secondary-actions">
-              <button type="button" class="ghost-pill" id="fitting-btn">Book Fitting</button>
-              <button type="button" class="ghost-pill" id="client-btn">Private Client</button>
-            </div>
-          </div>
-        </div>
       </section>
 
+      <!-- Editorial Description (z-index: 8) -->
+      <p class="description" id="description">
+        Hand-cast 18K white gold dental architecture set with 420+ hand-selected D-color VVS1 Moissanite stones. Engineered for mirror-grade brilliance and an exact custom impression.
+      </p>
+
+      <!-- Variant Navigation Arrows (centered, z-index: 8) -->
+      <div class="arrows rise" role="group" aria-label="Product navigation">
+        <button type="button" class="arrow-btn" id="prev-btn" aria-label="Previous piece">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14.5 6l-6 6 6 6" />
+          </svg>
+        </button>
+        <div class="variant-dots" id="variant-dots" aria-hidden="true">
+          <span class="dot active"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+        </div>
+        <button type="button" class="arrow-btn" id="next-btn" aria-label="Next piece">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9.5 6l6 6-6 6" />
+          </svg>
+        </button>
+      </div>
     </div>
   </main>
+
+  <!-- Fixed Bottom Commerce Bar -->
+  <footer class="bottom-bar rise" role="contentinfo">
+    <div class="bar-left">
+      <button type="button" class="ghost-pill" id="client-btn">Private Client</button>
+      <button type="button" class="ghost-pill" id="fitting-btn">Book Fitting</button>
+    </div>
+
+    <div class="price" id="price" aria-live="polite">$7,400</div>
+
+    <div class="bar-right">
+      <div class="stepper" role="group" aria-label="Quantity selector">
+        <button type="button" class="step-btn" id="qty-minus" aria-label="Decrease quantity">−</button>
+        <span class="qty-value" id="qty-value" aria-live="polite">1</span>
+        <button type="button" class="step-btn" id="qty-plus" aria-label="Increase quantity">+</button>
+      </div>
+      <button type="button" class="buy-btn" id="buy-btn">Add to Cart</button>
+    </div>
+  </footer>
 
   <!-- Private Vault (Cart Drawer) -->
   <div class="overlay-backdrop" id="vault-backdrop" hidden></div>
@@ -441,15 +423,18 @@
   </section>
 
   <!-- About Us Tab Overlay -->
-  <section class="inventory-overlay col-showroom tab-overlay" id="about-overlay" role="dialog" aria-modal="true" aria-labelledby="about-title" hidden>
+  <section class="inventory-overlay tab-overlay" id="about-overlay" role="dialog" aria-modal="true" aria-labelledby="about-title" hidden>
     <div class="inventory-shell">
-      <header class="showroom-tab-head">
-        <div>
+      <header class="editorial-tab-head">
+        <div class="editorial-watermark" aria-hidden="true">MAISON</div>
+        <div class="editorial-head-top">
           <span class="edition-pill">PROVENANCE · ESTABLISHED FOR FIRE</span>
-          <h2 class="showroom-tab-title" id="about-title">About Maison VVS</h2>
-          <p class="showroom-tab-lead">Swiss horological tolerances, custom dental casting, and D-color VVS1 Moissanite set under 40× magnification.</p>
+          <button type="button" class="drawer-close" id="about-close" aria-label="Close about us">×</button>
         </div>
-        <button type="button" class="col-close" id="about-close" aria-label="Close about us">×</button>
+        <div class="editorial-head-main">
+          <h2 class="editorial-title" id="about-title">ABOUT US</h2>
+          <p class="editorial-lead">Swiss horological tolerances, custom dental casting, and D-color VVS1 Moissanite set under 40× magnification.</p>
+        </div>
       </header>
 
       <div class="about-editorial-hero">
@@ -554,15 +539,18 @@
   </section>
 
   <!-- Contact Tab Overlay -->
-  <section class="inventory-overlay col-showroom tab-overlay" id="contact-overlay" role="dialog" aria-modal="true" aria-labelledby="contact-title" hidden>
+  <section class="inventory-overlay tab-overlay" id="contact-overlay" role="dialog" aria-modal="true" aria-labelledby="contact-title" hidden>
     <div class="inventory-shell">
-      <header class="showroom-tab-head">
-        <div>
+      <header class="editorial-tab-head">
+        <div class="editorial-watermark" aria-hidden="true">SALONS</div>
+        <div class="editorial-head-top">
           <span class="edition-pill">PRIVATE CONCIERGE · BY APPOINTMENT</span>
-          <h2 class="showroom-tab-title" id="contact-title">Private Salons &amp; Contact</h2>
-          <p class="showroom-tab-lead">Direct access to our master jewelers for private vault viewings, 3D impressions, and bespoke allocations.</p>
+          <button type="button" class="drawer-close" id="contact-close" aria-label="Close contact">×</button>
         </div>
-        <button type="button" class="col-close" id="contact-close" aria-label="Close contact">×</button>
+        <div class="editorial-head-main">
+          <h2 class="editorial-title" id="contact-title">CONTACT</h2>
+          <p class="editorial-lead">Direct access to our master jewelers for private vault viewings, 3D impressions, and bespoke allocations.</p>
+        </div>
       </header>
 
       <div class="contact-layout">
