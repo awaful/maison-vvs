@@ -904,15 +904,35 @@ function closeOverlays() {
   scheduleAutoplay();
 }
 
+function updateFilterIndicator() {
+  const indicator = inventoryFilters ? inventoryFilters.querySelector('.col-filter-indicator') : null;
+  const activeBtn = inventoryFilters ? inventoryFilters.querySelector('.col-filter.active') : null;
+  if (!indicator || !activeBtn) return;
+  const padLeft = parseFloat(getComputedStyle(activeBtn).paddingLeft) || 0;
+  const padRight = parseFloat(getComputedStyle(activeBtn).paddingRight) || 0;
+  const left = activeBtn.offsetLeft + padLeft;
+  const width = Math.max(16, activeBtn.offsetWidth - padLeft - padRight);
+  indicator.style.width = `${width}px`;
+  indicator.style.transform = `translateX(${left}px)`;
+}
+
 function renderInventory() {
   const totalPieces = INVENTORY.reduce((sum, item) => sum + item.stock, 0);
   const totalCarats = INVENTORY.reduce((sum, item) => sum + item.carats * item.stock, 0);
   const totalValuation = INVENTORY.reduce((sum, item) => sum + item.price * item.stock, 0);
   inventoryKpis.innerHTML = `
-    <span class="inv-kpi"><strong>${totalPieces}</strong> In Vault</span>
-    <span class="inv-kpi"><strong>${totalCarats.toFixed(1)} CT</strong> Total VVS1</span>
-    <span class="inv-kpi"><strong>${formatPrice(totalValuation)}</strong> Vault Value</span>
-    <span class="inv-kpi"><strong>GRA</strong> Certified</span>
+    <div class="col-kpi">
+      <span class="col-kpi-value">${totalPieces}</span>
+      <span class="col-kpi-label">In Vault</span>
+    </div>
+    <div class="col-kpi">
+      <span class="col-kpi-value">${totalCarats.toFixed(1)} CT</span>
+      <span class="col-kpi-label">VVS1 Total</span>
+    </div>
+    <div class="col-kpi">
+      <span class="col-kpi-value">${formatPrice(totalValuation)}</span>
+      <span class="col-kpi-label">Valuation</span>
+    </div>
   `;
 
   const q = invQuery.trim().toLowerCase();
@@ -934,36 +954,36 @@ function renderInventory() {
   else if (invSort === 'carat-desc') list = [...list].sort((a, b) => b.carats - a.carats);
 
   if (list.length === 0) {
-    inventoryGrid.innerHTML = '<div class="inv-empty-state">No pieces match your current filter. Clear your search to view the full vault.</div>';
+    inventoryGrid.innerHTML = '<div class="col-empty">No pieces match your current selection. Clear your search to view the archive.</div>';
     return;
   }
 
   inventoryGrid.innerHTML = list
-    .map((item) => {
+    .map((item, idx) => {
       const stockClass = item.stock === 0 ? 'out' : item.stock === 1 ? 'low' : '';
       const stockText =
-        item.stock === 0 ? 'Allocated' : item.stock === 1 ? '1 of 1 in Vault' : `In Vault · ${item.stock} left`;
+        item.stock === 0 ? 'Allocated' : item.stock === 1 ? '1 of 1' : `${item.stock} Available`;
+      const delay = prefersReducedMotion ? 0 : Math.min(idx * 55, 330);
 
       return `
-        <article class="inv-card">
-          <div class="inv-stage" data-inv-dossier="${item.sku}" title="Inspect gemological dossier">
-            <span class="inv-stock-badge ${stockClass}">
-              <span class="inv-stock-dot" aria-hidden="true"></span>
+        <article class="col-card" style="transition-delay: ${delay}ms">
+          <div class="col-card-stage" data-inv-dossier="${item.sku}" title="Inspect gemological dossier">
+            <div class="col-card-stage-bg" aria-hidden="true"></div>
+            <span class="col-card-status ${stockClass}">
+              <span class="col-status-dot" aria-hidden="true"></span>
               ${stockText}
             </span>
-            <span class="inv-cat-badge">${item.category}</span>
-            <img src="${item.img}" alt="${item.name}" loading="lazy">
-            <div class="inv-pedestal-shadow" aria-hidden="true"></div>
+            <img class="col-card-img" src="${item.img}" alt="${item.name}" loading="lazy">
           </div>
-          <div class="inv-body">
-            <div class="inv-sku">${item.sku} · ${item.edition}</div>
-            <h3 class="inv-name">${item.name}</h3>
-            <div class="inv-item-spec-line" style="font-size:12.5px;color:var(--platinum);opacity:.78;letter-spacing:.02em">${item.metal} · ${item.carats} CT · ${item.clarity}</div>
-            <div class="inv-foot">
-              <span class="inv-price">${formatPrice(item.price)}</span>
-              <div class="inv-actions">
-                <button type="button" class="inv-btn-inspect" data-inv-dossier="${item.sku}">Dossier</button>
-                <button type="button" class="inv-btn-add" data-inv-add="${item.sku}" ${item.stock === 0 ? 'disabled' : ''}>
+          <div class="col-card-body">
+            <div class="col-card-meta">${item.sku} · ${item.category}</div>
+            <h3 class="col-card-name">${item.name}</h3>
+            <div class="col-card-spec">${item.metal} · ${item.carats} CT · ${item.clarity}</div>
+            <div class="col-card-foot">
+              <span class="col-card-price">${formatPrice(item.price)}</span>
+              <div class="col-card-actions">
+                <button type="button" class="col-btn-dossier" data-inv-dossier="${item.sku}">Details</button>
+                <button type="button" class="col-btn-reserve" data-inv-add="${item.sku}" ${item.stock === 0 ? 'disabled' : ''}>
                   ${item.stock === 0 ? 'Sold' : 'Reserve'}
                 </button>
               </div>
@@ -974,10 +994,25 @@ function renderInventory() {
     })
     .join('');
 
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      inventoryGrid.querySelectorAll('.col-card').forEach((card) => {
+        card.classList.add('visible');
+      });
+    });
+  });
+
   inventoryGrid.querySelectorAll('[data-inv-add]').forEach((btn) => {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
       reserveInventoryItem(btn.getAttribute('data-inv-add'));
+      if (!btn.disabled) {
+        const orig = btn.textContent;
+        btn.textContent = 'Added ✓';
+        setTimeout(() => {
+          btn.textContent = orig;
+        }, 950);
+      }
     });
   });
 
@@ -986,6 +1021,8 @@ function renderInventory() {
       openPieceDossier(el.getAttribute('data-inv-dossier'));
     });
   });
+
+  requestAnimationFrame(updateFilterIndicator);
 }
 
 function openTabOverlay(tabName, subjectPreset) {
@@ -1613,7 +1650,10 @@ document.querySelectorAll('[data-nav]').forEach((link) => {
   });
 });
 
-window.addEventListener('resize', computeScale);
+window.addEventListener('resize', () => {
+  computeScale();
+  if (isInventoryOpen()) updateFilterIndicator();
+});
 
 /* ==========================================================================
    MAIN ANIMATION LOOP (Tweens + Subtle 3D Levitation + Specular Light Sweep)
