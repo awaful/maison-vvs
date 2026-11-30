@@ -216,43 +216,54 @@
   <!-- Collection Tab Overlay -->
   <section class="inventory-overlay tab-overlay" id="inventory-overlay" role="dialog" aria-modal="true" aria-labelledby="inventory-title" hidden>
     <div class="inventory-shell">
-      <header class="editorial-tab-head">
-        <div class="editorial-watermark" aria-hidden="true">ARCHIVE</div>
-        <div class="editorial-head-top">
-          <span class="edition-pill">MAISON VVS · VAULT ARCHIVE</span>
-          <button type="button" class="drawer-close" id="inventory-close" aria-label="Close collection">×</button>
+
+      <!-- Compact collection header -->
+      <header class="col-header">
+        <div class="col-header-left">
+          <p class="col-eyebrow">Maison VVS · Vault Archive</p>
+          <h2 class="col-title" id="inventory-title">The Collection</h2>
         </div>
-        <div class="editorial-head-main">
-          <h2 class="editorial-title" id="inventory-title">THE COLLECTION</h2>
-          <div class="inventory-kpis" id="inventory-kpis" aria-label="Vault statistics"></div>
+        <div class="col-header-right">
+          <div class="col-kpis" id="inventory-kpis" aria-label="Vault statistics"></div>
+          <button type="button" class="col-close" id="inventory-close" aria-label="Close collection">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <line x1="1" y1="1" x2="13" y2="13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              <line x1="13" y1="1" x2="1" y2="13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </button>
         </div>
       </header>
 
-      <div class="inventory-toolbar">
-        <div class="inventory-filters" id="inventory-filters" role="tablist" aria-label="Filter by category">
-          <button type="button" class="inv-filter active" data-cat="all" role="tab" aria-selected="true">All Pieces <span>(6)</span></button>
-          <button type="button" class="inv-filter" data-cat="grillz" role="tab" aria-selected="false">Grillz <span>(2)</span></button>
-          <button type="button" class="inv-filter" data-cat="watches" role="tab" aria-selected="false">Timepieces <span>(1)</span></button>
-          <button type="button" class="inv-filter" data-cat="rings" role="tab" aria-selected="false">Rings <span>(1)</span></button>
-          <button type="button" class="inv-filter" data-cat="chains" role="tab" aria-selected="false">Chains <span>(2)</span></button>
-        </div>
-
-        <div class="inventory-controls">
-          <button type="button" class="inv-stock-toggle" id="inv-stock-toggle" aria-pressed="false">
-            <span class="inv-stock-dot" aria-hidden="true"></span>
-            In Stock Only
-          </button>
-          <input type="search" class="inv-search" id="inv-search" placeholder="Search SKU, metal, carat..." aria-label="Search inventory">
-          <select class="inv-sort" id="inv-sort" aria-label="Sort inventory">
-            <option value="featured">Sort: Featured</option>
-            <option value="price-desc">Price: High → Low</option>
-            <option value="price-asc">Price: Low → High</option>
-            <option value="carat-desc">Carat: Highest</option>
+      <!-- Filter bar -->
+      <div class="col-toolbar">
+        <nav class="col-filters" id="inventory-filters" role="tablist" aria-label="Filter by category">
+          <button type="button" class="col-filter active" data-cat="all" role="tab" aria-selected="true">All Pieces</button>
+          <button type="button" class="col-filter" data-cat="grillz" role="tab" aria-selected="false">Grillz</button>
+          <button type="button" class="col-filter" data-cat="watches" role="tab" aria-selected="false">Timepieces</button>
+          <button type="button" class="col-filter" data-cat="rings" role="tab" aria-selected="false">Rings</button>
+          <button type="button" class="col-filter" data-cat="chains" role="tab" aria-selected="false">Chains</button>
+          <span class="col-filter-indicator" aria-hidden="true"></span>
+        </nav>
+        <div class="col-controls">
+          <div class="col-search-wrap">
+            <svg class="col-search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="17" y1="17" x2="22" y2="22"/></svg>
+            <input type="search" class="col-search" id="inv-search" placeholder="Search pieces…" aria-label="Search inventory">
+          </div>
+          <select class="col-sort" id="inv-sort" aria-label="Sort inventory">
+            <option value="featured">Featured</option>
+            <option value="price-desc">Price ↓</option>
+            <option value="price-asc">Price ↑</option>
+            <option value="carat-desc">Carats ↓</option>
           </select>
+          <button type="button" class="col-stock-btn" id="inv-stock-toggle" aria-pressed="false">
+            <span class="col-stock-dot" aria-hidden="true"></span>
+            <span>In Stock</span>
+          </button>
         </div>
       </div>
 
-      <div class="inventory-grid" id="inventory-grid"></div>
+      <!-- Product grid -->
+      <div class="col-grid" id="inventory-grid"></div>
 
       <footer class="site-footer" aria-label="Maison VVS Footer">
         <div class="footer-grid">
@@ -510,26 +521,33 @@
   </section>
 
   <!-- Piece Gemological Dossier Lightbox -->
-  <div class="inv-dossier-backdrop" id="inv-dossier" role="dialog" aria-modal="true" aria-labelledby="dossier-title" hidden>
-    <div class="inv-dossier-card">
-      <button type="button" class="drawer-close inv-dossier-close" id="dossier-close" aria-label="Close piece dossier">×</button>
-      <div class="inv-dossier-stage" id="dossier-stage">
-        <img id="dossier-img" src="" alt="">
-        <div class="inv-dossier-shadow" aria-hidden="true"></div>
+  <div class="dossier-overlay" id="inv-dossier" role="dialog" aria-modal="true" aria-labelledby="dossier-title" hidden>
+    <div class="dossier-panel">
+      <div class="dossier-stage-col" id="dossier-stage">
+        <img id="dossier-img" src="" alt="" loading="lazy">
+        <div class="dossier-stage-glow" aria-hidden="true"></div>
       </div>
-      <div class="inv-dossier-info">
-        <span class="drawer-kicker" id="dossier-kicker">MVVS-GRZ-01 · GRA CERTIFIED</span>
-        <h3 class="inv-dossier-title" id="dossier-title">Diamond Grillz</h3>
-        <p class="inv-dossier-desc" id="dossier-desc"></p>
-        <div class="inv-dossier-specs" id="dossier-specs"></div>
-        <div class="inv-dossier-foot">
-          <div>
-            <span class="inv-dossier-price-label">Vault Allocation</span>
-            <div class="inv-dossier-price" id="dossier-price">$7,400</div>
+      <div class="dossier-info-col">
+        <div class="dossier-info-top">
+          <span class="dossier-kicker" id="dossier-kicker">MVVS-GRZ-01 · GRA CERTIFIED</span>
+          <button type="button" class="dossier-close-btn" id="dossier-close" aria-label="Close piece dossier">
+            <svg width="13" height="13" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <line x1="1" y1="1" x2="13" y2="13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              <line x1="13" y1="1" x2="1" y2="13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+        <h3 class="dossier-title" id="dossier-title">Diamond Grillz</h3>
+        <p class="dossier-desc" id="dossier-desc"></p>
+        <div class="dossier-specs-grid" id="dossier-specs"></div>
+        <div class="dossier-foot">
+          <div class="dossier-price-wrap">
+            <span class="dossier-price-label">Vault Allocation</span>
+            <div class="dossier-price" id="dossier-price">$7,400</div>
           </div>
-          <div class="inv-dossier-actions">
-            <button type="button" class="inv-btn-inspect" id="dossier-showcase">View in Showcase</button>
-            <button type="button" class="buy-btn inv-dossier-add" id="dossier-add">Reserve in Vault</button>
+          <div class="dossier-actions">
+            <button type="button" class="dossier-btn-secondary" id="dossier-showcase">View in Showcase</button>
+            <button type="button" class="dossier-btn-primary" id="dossier-add">Reserve in Vault</button>
           </div>
         </div>
       </div>
