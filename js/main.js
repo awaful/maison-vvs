@@ -11,13 +11,13 @@ const VARIANTS = [
     glow: 'rgba(235, 240, 250, 0.18)',
     wordBack: 'GRILLZ',
     wordFront: 'CULTURE',
-    pill: 'BESPOKE Â· VVS1 D-COLOR',
+    pill: 'BESPOKE · VVS1 D-COLOR',
     name: 'Diamond Grillz',
     spec: '18K White Gold + 14.5ct VVS1 Moissanite',
     desc: 'Hand-cast 18K white gold dental architecture set with 420+ hand-selected D-color VVS1 Moissanite stones. Engineered for mirror-grade brilliance and an exact custom impression.',
     sideLabel: 'GRA CERTIFIED',
-    sideValue: '14.5 CT Â· VVS1',
-    sideMeta: 'RI 2.65 Â· 18K WG',
+    sideValue: '14.5 CT · VVS1',
+    sideMeta: 'RI 2.65 · 18K WG',
     price: 7400,
     scale: 1.0,
   },
@@ -30,13 +30,13 @@ const VARIANTS = [
     glow: 'rgba(130, 190, 255, 0.28)',
     wordBack: 'TIME',
     wordFront: 'TO SHINE',
-    pill: 'HOROLOGY Â· 950 PLATINUM',
+    pill: 'HOROLOGY · 950 PLATINUM',
     name: 'Tourbillon Watch',
-    spec: '950 Platinum + 38.2ct PavÃ© Moissanite',
-    desc: 'Swiss mechanical tourbillon caliber encased in 950 platinum and micro-pavÃ© Moissanite facets. Every link, bezel, and dial surface is calibrated for relentless fire.',
+    spec: '950 Platinum + 38.2ct Pavé Moissanite',
+    desc: 'Swiss mechanical tourbillon caliber encased in 950 platinum and micro-pavé Moissanite facets. Every link, bezel, and dial surface is calibrated for relentless fire.',
     sideLabel: 'SWISS CALIBER',
-    sideValue: '38.2 CT Â· VVS1',
-    sideMeta: '950 PT Â· 100M WR',
+    sideValue: '38.2 CT · VVS1',
+    sideMeta: '950 PT · 100M WR',
     price: 10000,
     scale: 1.02,
   },
@@ -49,13 +49,13 @@ const VARIANTS = [
     glow: 'rgba(255, 195, 200, 0.24)',
     wordBack: 'ICE',
     wordFront: 'EVERYTHING',
-    pill: 'ATELIER Â· CUSHION SIGNET',
+    pill: 'ATELIER · CUSHION SIGNET',
     name: 'Signet Ring',
     spec: '950 Platinum + 12.4ct VVS1 Moissanite',
-    desc: 'Heavyweight 950 platinum cathedral signet crowned with a 5.0ct step-cut center Moissanite and double-row micro-pavÃ© halo. Sculpted for razor-sharp light dispersion.',
-    sideLabel: 'HAND-SET PAVÃ‰',
-    sideValue: '12.4 CT Â· VVS1',
-    sideMeta: '950 PT Â· STEP CUT',
+    desc: 'Heavyweight 950 platinum cathedral signet crowned with a 5.0ct step-cut center Moissanite and double-row micro-pavé halo. Sculpted for razor-sharp light dispersion.',
+    sideLabel: 'HAND-SET PAVÉ',
+    sideValue: '12.4 CT · VVS1',
+    sideMeta: '950 PT · STEP CUT',
     price: 8400,
     scale: 1.04,
   },
@@ -314,7 +314,7 @@ function applyVariantContent(variant) {
   variantName.textContent = variant.name;
   variantSpec.textContent = variant.spec;
   descEl.textContent = variant.desc;
-  if (priceEl) priceEl.textContent = formatPrice(variant.price);
+  priceEl.textContent = formatPrice(variant.price);
   sideSpecLabel.textContent = variant.sideLabel;
   sideSpecValue.textContent = variant.sideValue;
   sideSpecMeta.textContent = variant.sideMeta;
@@ -345,7 +345,7 @@ async function dropInProduct(idx, duration = 950) {
   f.rotDeg = 0;
 
   if (idx === 2) {
-    // ring variant uses img now â€” no special resize needed
+    // ring variant uses img now — no special resize needed
   }
 
   await tween(duration, (eased, raw) => {
@@ -522,7 +522,7 @@ async function switchVariant(direction) {
 }
 
 /* ==========================================================================
-   ADD TO CART â€” BÃ‰ZIER FLIGHT & SPRING BUMP
+   ADD TO CART — BÉZIER FLIGHT & SPRING BUMP
    ========================================================================== */
 function getProductImageUrl(idx) {
   const v = VARIANTS[idx];
@@ -554,7 +554,7 @@ async function triggerAddToCart() {
 
   if (prefersReducedMotion) {
     addToCartState(currentIndex, quantity, thumbUrl);
-    showToast(`${quantity} Ã— ${VARIANTS[currentIndex].name} added to your vault.`);
+    showToast(`${quantity} × ${VARIANTS[currentIndex].name} added to your vault.`);
     return;
   }
 
@@ -565,7 +565,7 @@ async function triggerAddToCart() {
 
   isBusy = true;
   clearAutoplay();
-  if (buyBtn) buyBtn.disabled = true;
+  buyBtn.disabled = true;
 
   const activeFig = figures[currentIndex];
   const mediaRect = activeFig.media.getBoundingClientRect();
@@ -618,14 +618,14 @@ async function triggerAddToCart() {
   cartBtn.classList.remove('bump');
   void cartBtn.offsetWidth;
   cartBtn.classList.add('bump');
-  showToast(`${quantity} Ã— ${VARIANTS[currentIndex].name} added to your vault.`);
+  showToast(`${quantity} × ${VARIANTS[currentIndex].name} added to your vault.`);
 
   await wait(250);
   await dropInProduct(currentIndex, 950);
   await wait(300);
   await sideSpecOut(850);
 
-  if (buyBtn) buyBtn.disabled = false;
+  buyBtn.disabled = false;
   isBusy = false;
 
   if (queuedDirection !== null) {
@@ -646,14 +646,14 @@ const INVENTORY = [
     id: 'grillz',
     category: 'grillz',
     edition: 'BESPOKE ALLOCATION',
-    name: 'Diamond Grillz Â· 8-on-8',
+    name: 'Diamond Grillz · 8-on-8',
     metal: '18K White Gold',
     carats: 14.5,
-    clarity: 'D Â· VVS1',
+    clarity: 'D · VVS1',
     stoneCount: '420+ Hand-Set Stones',
     weightGrams: '48g Solid 18K',
     certId: 'GRA-2026-88412',
-    dispatch: 'Bespoke 3D Mold Â· 5 Days',
+    dispatch: 'Bespoke 3D Mold · 5 Days',
     desc: 'Hand-cast 18K white gold dental architecture set with 420+ hand-selected D-color VVS1 Moissanite stones for mirror-grade brilliance.',
     spec: '18K White Gold + 14.5ct VVS1 Moissanite',
     price: 7400,
@@ -666,16 +666,16 @@ const INVENTORY = [
     id: 'watch',
     category: 'watches',
     edition: '1 OF 1 HOROLOGY',
-    name: 'Tourbillon Watch Â· 41mm',
+    name: 'Tourbillon Watch · 41mm',
     metal: '950 Platinum',
     carats: 38.2,
-    clarity: 'D Â· VVS1',
-    stoneCount: '1,180 Micro-PavÃ© Facets',
+    clarity: 'D · VVS1',
+    stoneCount: '1,180 Micro-Pavé Facets',
     weightGrams: '214g Platinum',
     certId: 'GRA-2026-90104',
-    dispatch: 'Armored Courier Â· 24h',
-    desc: 'Swiss mechanical tourbillon caliber encased in 950 platinum and micro-pavÃ© Moissanite facets across bracelet, bezel, and dial.',
-    spec: '950 Platinum + 38.2ct PavÃ© Moissanite',
+    dispatch: 'Armored Courier · 24h',
+    desc: 'Swiss mechanical tourbillon caliber encased in 950 platinum and micro-pavé Moissanite facets across bracelet, bezel, and dial.',
+    spec: '950 Platinum + 38.2ct Pavé Moissanite',
     price: 10000,
     stock: 1,
     img: 'assets/watch.png',
@@ -689,12 +689,12 @@ const INVENTORY = [
     name: 'Cushion Signet Ring',
     metal: '950 Platinum',
     carats: 12.4,
-    clarity: 'D Â· VVS1',
-    stoneCount: '310+ PavÃ© Stones',
+    clarity: 'D · VVS1',
+    stoneCount: '310+ Pavé Stones',
     weightGrams: '34g Platinum',
     certId: 'GRA-2026-77319',
-    dispatch: 'Armored Courier Â· 24h',
-    desc: 'Heavyweight 950 platinum square signet crowned with multi-row D-color VVS1 Moissanite pavÃ© and mirror-polished inner shank.',
+    dispatch: 'Armored Courier · 24h',
+    desc: 'Heavyweight 950 platinum square signet crowned with multi-row D-color VVS1 Moissanite pavé and mirror-polished inner shank.',
     spec: '950 Platinum + 12.4ct VVS1 Moissanite',
     price: 8400,
     stock: 3,
@@ -706,16 +706,16 @@ const INVENTORY = [
     id: 'cuban-20',
     category: 'chains',
     edition: 'VAULT ARCHIVE',
-    name: 'Miami Cuban Link Â· 20"',
+    name: 'Miami Cuban Link · 20"',
     metal: '18K White Gold',
     carats: 46.8,
-    clarity: 'D Â· VVS1',
+    clarity: 'D · VVS1',
     stoneCount: '1,420 Hand-Set Stones',
     weightGrams: '188g Solid 18K',
     certId: 'GRA-2026-66201',
-    dispatch: 'Armored Courier Â· 24h',
-    desc: '18mm heavy-link Miami Cuban crafted in solid 18K white gold with four-prong micro-pavÃ© Moissanite and iced box-lock clasp.',
-    spec: '18K White Gold Â· 18mm Â· 46.8ct VVS1',
+    dispatch: 'Armored Courier · 24h',
+    desc: '18mm heavy-link Miami Cuban crafted in solid 18K white gold with four-prong micro-pavé Moissanite and iced box-lock clasp.',
+    spec: '18K White Gold · 18mm · 46.8ct VVS1',
     price: 9600,
     stock: 2,
     img: 'assets/cuban.png',
@@ -729,13 +729,13 @@ const INVENTORY = [
     name: 'Bespoke Top-6 Grillz',
     metal: '950 Platinum',
     carats: 7.8,
-    clarity: 'D Â· VVS1',
+    clarity: 'D · VVS1',
     stoneCount: '240+ Honeycomb Stones',
     weightGrams: '26g Platinum',
     certId: 'GRA-2026-55190',
-    dispatch: 'Bespoke 3D Mold Â· 4 Days',
+    dispatch: 'Bespoke 3D Mold · 4 Days',
     desc: 'Precision-fitted 6-tooth upper set in 950 platinum with tight honeycomb VVS1 setting for seamless light return.',
-    spec: '950 Platinum + 7.8ct Honeycomb PavÃ©',
+    spec: '950 Platinum + 7.8ct Honeycomb Pavé',
     price: 4900,
     stock: 4,
     img: 'assets/grillz.png',
@@ -746,16 +746,16 @@ const INVENTORY = [
     id: 'cuban-18',
     category: 'chains',
     edition: '1 OF 1 ARCHIVE',
-    name: 'Miami Cuban Choker Â· 18"',
+    name: 'Miami Cuban Choker · 18"',
     metal: '950 Platinum',
     carats: 32.0,
-    clarity: 'D Â· VVS1',
+    clarity: 'D · VVS1',
     stoneCount: '960 Hand-Set Stones',
     weightGrams: '152g Platinum',
     certId: 'GRA-2026-44088',
-    dispatch: 'Armored Courier Â· 24h',
+    dispatch: 'Armored Courier · 24h',
     desc: '14mm architectural collar-length Cuban link in 950 platinum, hand-burnished and double-safety locked.',
-    spec: '950 Platinum Â· 14mm Â· 32.0ct VVS1',
+    spec: '950 Platinum · 14mm · 32.0ct VVS1',
     price: 7800,
     stock: 1,
     img: 'assets/cuban.png',
@@ -798,13 +798,13 @@ function openPieceDossier(sku) {
   activeDossierSku = sku;
   dossierImg.src = item.img;
   dossierImg.alt = item.name;
-  dossierKicker.textContent = `${item.sku} Â· ${item.edition}`;
+  dossierKicker.textContent = `${item.sku} · ${item.edition}`;
   dossierTitle.textContent = item.name;
   dossierDesc.textContent = item.desc;
   dossierPrice.textContent = formatPrice(item.price);
   dossierSpecs.innerHTML = `
     <div class="dossier-spec-cell"><span>Precious Metal</span><strong>${item.metal}</strong></div>
-    <div class="dossier-spec-cell"><span>Total Weight</span><strong>${item.carats} CT Â· ${item.clarity}</strong></div>
+    <div class="dossier-spec-cell"><span>Total Weight</span><strong>${item.carats} CT · ${item.clarity}</strong></div>
     <div class="dossier-spec-cell"><span>Stone Setting</span><strong>${item.stoneCount}</strong></div>
     <div class="dossier-spec-cell"><span>Gross Mass</span><strong>${item.weightGrams}</strong></div>
     <div class="dossier-spec-cell"><span>Certificate</span><strong>${item.certId}</strong></div>
@@ -1077,7 +1077,7 @@ function renderInventory() {
               </span>
             </div>
             <h3 class="col-card-name">${item.name}</h3>
-            <div class="col-card-spec">${item.metal} Â· ${item.carats} CT Â· ${item.clarity}</div>
+            <div class="col-card-spec">${item.metal} · ${item.carats} CT · ${item.clarity}</div>
             <div class="col-card-foot">
               <span class="col-card-price">${formatPrice(item.price)}</span>
               <div class="col-card-actions">
@@ -1107,7 +1107,7 @@ function renderInventory() {
       reserveInventoryItem(btn.getAttribute('data-inv-add'));
       if (!btn.disabled) {
         const orig = btn.textContent;
-        btn.textContent = 'Added âœ“';
+        btn.textContent = 'Added ✓';
         setTimeout(() => {
           btn.textContent = orig;
         }, 950);
@@ -1196,12 +1196,7 @@ function openInventoryOverlay() {
 function renderVaultDrawer() {
   vaultItemsEl.innerHTML = '';
   if (cartItems.length === 0) {
-    vaultItemsEl.innerHTML = `<div class="vault-empty">
-      <div class="vault-empty-icon">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
-      </div>
-      <p>Your private vault is empty.<br>Select a piece and add it to begin.</p>
-    </div>`;
+    vaultItemsEl.innerHTML = '<p class="vault-empty">Your private vault is currently empty.<br>Select a bespoke piece and click <strong>Add to Cart</strong>.</p>';
     vaultTotalEl.textContent = '$0';
     vaultCheckoutBtn.disabled = true;
     return;
@@ -1218,9 +1213,9 @@ function renderVaultDrawer() {
       <img class="vault-thumb" src="${item.thumb}" alt="${item.name}">
       <div class="vault-item-info">
         <div class="vault-item-name">${item.name}</div>
-        <div class="vault-item-meta">${formatPrice(item.price)} each Â· ${formatPrice(item.price * item.qty)}</div>
+        <div class="vault-item-meta">${formatPrice(item.price)} each · ${formatPrice(item.price * item.qty)}</div>
         <div class="vault-qty-row">
-          <button type="button" class="vault-qty-btn" data-vdec="${idx}" aria-label="Decrease quantity">âˆ’</button>
+          <button type="button" class="vault-qty-btn" data-vdec="${idx}" aria-label="Decrease quantity">−</button>
           <span class="vault-qty-val">${item.qty}</span>
           <button type="button" class="vault-qty-btn" data-vinc="${idx}" aria-label="Increase quantity">+</button>
         </div>
@@ -1307,7 +1302,7 @@ function openCheckoutModal() {
     'PRIVATE ALLOCATION',
     'Confirm Vault Checkout',
     `<form id="checkout-form" class="modal-body" style="padding-top:0">
-      <p>Allocation Reference: <strong style="color:#F5F5F5">${orderRef}</strong> Â· ${totalQty} piece${totalQty > 1 ? 's' : ''} totaling <strong style="color:#F5F5F5">${formatPrice(totalVal)}</strong>.</p>
+      <p>Allocation Reference: <strong style="color:#F5F5F5">${orderRef}</strong> · ${totalQty} piece${totalQty > 1 ? 's' : ''} totaling <strong style="color:#F5F5F5">${formatPrice(totalVal)}</strong>.</p>
       <div class="modal-field">
         <label for="co-name">Client Name</label>
         <input id="co-name" type="text" required placeholder="Full legal name">
@@ -1319,12 +1314,12 @@ function openCheckoutModal() {
       <div class="modal-field">
         <label for="co-delivery">Delivery Method</label>
         <select id="co-delivery">
-          <option>Insured Armored Courier (24â€“48h)</option>
-          <option>Miami Design District â€” Private Pickup</option>
-          <option>New York SoHo â€” Flagship Vault Pickup</option>
+          <option>Insured Armored Courier (24–48h)</option>
+          <option>Miami Design District — Private Pickup</option>
+          <option>New York SoHo — Flagship Vault Pickup</option>
         </select>
       </div>
-      <button type="submit" class="buy-btn" style="width:100%;height:44px;margin-top:6px">Confirm Allocation Â· ${formatPrice(totalVal)}</button>
+      <button type="submit" class="buy-btn" style="width:100%;height:44px;margin-top:6px">Confirm Allocation · ${formatPrice(totalVal)}</button>
     </form>`,
     () => {
       document.getElementById('checkout-form').addEventListener('submit', (e) => {
@@ -1543,17 +1538,17 @@ window.addEventListener('keydown', (e) => {
 prevBtn.addEventListener('click', () => switchVariant(-1));
 nextBtn.addEventListener('click', () => switchVariant(1));
 
-qtyMinus?.addEventListener('click', () => {
+qtyMinus.addEventListener('click', () => {
   quantity = Math.max(1, quantity - 1);
-  if (qtyValue) qtyValue.textContent = String(quantity);
+  qtyValue.textContent = String(quantity);
 });
 
-qtyPlus?.addEventListener('click', () => {
+qtyPlus.addEventListener('click', () => {
   quantity = Math.min(9, quantity + 1);
-  if (qtyValue) qtyValue.textContent = String(quantity);
+  qtyValue.textContent = String(quantity);
 });
 
-buyBtn?.addEventListener('click', () => triggerAddToCart());
+buyBtn.addEventListener('click', () => triggerAddToCart());
 cartBtn.addEventListener('click', openVaultDrawer);
 
 document.getElementById('search-btn').addEventListener('click', () => {
@@ -1592,8 +1587,8 @@ function openFittingModal() {
       <div class="modal-field">
         <label for="fit-loc">Atelier Location</label>
         <select id="fit-loc">
-          <option>Miami Design District â€” Private Salon</option>
-          <option>New York SoHo â€” Flagship Vault</option>
+          <option>Miami Design District — Private Salon</option>
+          <option>New York SoHo — Flagship Vault</option>
           <option>Express 3D Home Impression Kit</option>
         </select>
       </div>
@@ -1626,7 +1621,7 @@ function openConciergeModal() {
       <div class="modal-field">
         <label for="c-piece">Piece of Interest</label>
         <select id="c-piece">
-          ${VARIANTS.map((v, i) => `<option ${i === currentIndex ? 'selected' : ''}>${v.name} â€” ${formatPrice(v.price)}</option>`).join('')}
+          ${VARIANTS.map((v, i) => `<option ${i === currentIndex ? 'selected' : ''}>${v.name} — ${formatPrice(v.price)}</option>`).join('')}
         </select>
       </div>
       <button type="submit" class="buy-btn" style="width:100%;height:44px;margin-top:6px">Request Private Callback</button>
@@ -1645,18 +1640,18 @@ function openAtelierModal() {
   openModal(
     'THE ATELIER',
     'VVS1 Moissanite Provenance',
-    `<p>Every Maison VVS creation is hand-cast in solid 18K White Gold or 950 Platinum and micro-pavÃ© set under 40Ã— stereo microscopes.</p>
+    `<p>Every Maison VVS creation is hand-cast in solid 18K White Gold or 950 Platinum and micro-pavé set under 40× stereo microscopes.</p>
      <div class="atelier-grid">
        <div class="atelier-stat"><strong>2.65 RI</strong><span>Refractive index exceeding natural diamond fire</span></div>
-       <div class="atelier-stat"><strong>D Â· VVS1</strong><span>Colorless clarity, GRA laser-inscribed</span></div>
+       <div class="atelier-stat"><strong>D · VVS1</strong><span>Colorless clarity, GRA laser-inscribed</span></div>
        <div class="atelier-stat"><strong>950 PT</strong><span>Hypoallergenic high-density platinum</span></div>
        <div class="atelier-stat"><strong>4-Prong</strong><span>Hand-burnished micro-claw settings</span></div>
      </div>`
   );
 }
 
-document.getElementById('fitting-btn')?.addEventListener('click', openFittingModal);
-document.getElementById('client-btn')?.addEventListener('click', openConciergeModal);
+document.getElementById('fitting-btn').addEventListener('click', openFittingModal);
+document.getElementById('client-btn').addEventListener('click', openConciergeModal);
 
 inventoryClose.addEventListener('click', closeOverlays);
 
