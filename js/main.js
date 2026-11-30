@@ -1121,18 +1121,26 @@ function renderInventory() {
     });
   });
 
-  if (!prefersReducedMotion) {
-    inventoryGrid.querySelectorAll('.col-card-stage').forEach((stage) => {
-      const img = stage.querySelector('.col-card-img');
-      if (!img) return;
-      stage.addEventListener('pointermove', (e) => {
-        const r = stage.getBoundingClientRect();
-        const nx = ((e.clientX - r.left) / r.width - 0.5) * 2;
-        const ny = ((e.clientY - r.top) / r.height - 0.5) * 2;
-        img.style.transform = `perspective(700px) rotateY(${(nx * 8).toFixed(2)}deg) rotateX(${(-ny * 6).toFixed(2)}deg) scale(1.06) translateY(-3px)`;
+  const isTouchDevice = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+  if (!prefersReducedMotion && !isTouchDevice) {
+    inventoryGrid.querySelectorAll('.col-card').forEach((card) => {
+      card.addEventListener('mousemove', (e) => {
+        card.style.transitionDelay = '0ms';
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+
+        const normCardX = (x / rect.width - 0.5) * 2;
+        const normCardY = (y / rect.height - 0.5) * 2;
+
+        const tiltX = -normCardY * 12;
+        const tiltY = normCardX * 14;
+
+        card.style.transform = `perspective(1000px) rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg) translateY(-8px) scale(1.02)`;
       });
-      stage.addEventListener('pointerleave', () => {
-        img.style.transform = '';
+
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0px) scale(1)';
       });
     });
   }
