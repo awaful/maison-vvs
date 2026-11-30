@@ -213,89 +213,212 @@
     <div class="modal-body" id="modal-body"></div>
   </div>
 
-  <!-- Collection Tab Overlay -->
-  <section class="inventory-overlay tab-overlay" id="inventory-overlay" role="dialog" aria-modal="true" aria-labelledby="inventory-title" hidden>
-    <div class="inventory-shell">
+  <!-- Collection Tab Overlay (Light Showroom Architecture) -->
+  <section class="inventory-overlay col-showroom tab-overlay" id="inventory-overlay" role="dialog" aria-modal="true" aria-labelledby="inventory-title" hidden>
+    <div class="col-drawer-backdrop" id="col-drawer-backdrop" hidden></div>
+    <div class="inventory-shell col-layout">
 
-      <!-- Compact collection header -->
-      <header class="col-header">
-        <div class="col-header-left">
-          <p class="col-eyebrow">Maison VVS · Vault Archive</p>
-          <h2 class="col-title" id="inventory-title">The Collection</h2>
-        </div>
-        <div class="col-header-right">
-          <div class="col-kpis" id="inventory-kpis" aria-label="Vault statistics"></div>
-          <button type="button" class="col-close" id="inventory-close" aria-label="Close collection">
-            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <!-- LEFT SIDEBAR: Persistent Filters (Slide-in drawer on mobile) -->
+      <aside class="col-sidebar" id="col-sidebar" aria-label="Catalog filters">
+        <div class="col-sidebar-head">
+          <span class="col-sidebar-title">Filters</span>
+          <button type="button" class="col-drawer-close" id="col-drawer-close" aria-label="Close filters">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
               <line x1="1" y1="1" x2="13" y2="13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
               <line x1="13" y1="1" x2="1" y2="13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
             </svg>
           </button>
         </div>
-      </header>
 
-      <!-- Filter bar -->
-      <div class="col-toolbar">
-        <nav class="col-filters" id="inventory-filters" role="tablist" aria-label="Filter by category">
-          <button type="button" class="col-filter active" data-cat="all" role="tab" aria-selected="true">All Pieces</button>
-          <button type="button" class="col-filter" data-cat="grillz" role="tab" aria-selected="false">Grillz</button>
-          <button type="button" class="col-filter" data-cat="watches" role="tab" aria-selected="false">Timepieces</button>
-          <button type="button" class="col-filter" data-cat="rings" role="tab" aria-selected="false">Rings</button>
-          <button type="button" class="col-filter" data-cat="chains" role="tab" aria-selected="false">Chains</button>
-          <span class="col-filter-indicator" aria-hidden="true"></span>
-        </nav>
-        <div class="col-controls">
+        <!-- Search -->
+        <div class="col-filter-group">
+          <label class="col-filter-label" for="inv-search">Search</label>
           <div class="col-search-wrap">
             <svg class="col-search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="17" y1="17" x2="22" y2="22"/></svg>
-            <input type="search" class="col-search" id="inv-search" placeholder="Search pieces…" aria-label="Search inventory">
+            <input type="search" class="col-search" id="inv-search" placeholder="Name, SKU, carat…" aria-label="Search inventory">
           </div>
-          <select class="col-sort" id="inv-sort" aria-label="Sort inventory">
-            <option value="featured">Featured</option>
-            <option value="price-desc">Price ↓</option>
-            <option value="price-asc">Price ↑</option>
-            <option value="carat-desc">Carats ↓</option>
-          </select>
-          <button type="button" class="col-stock-btn" id="inv-stock-toggle" aria-pressed="false">
-            <span class="col-stock-dot" aria-hidden="true"></span>
-            <span>In Stock</span>
+        </div>
+
+        <!-- Categories -->
+        <div class="col-filter-group">
+          <div class="col-filter-label">Category</div>
+          <nav class="col-filters" id="inventory-filters" role="tablist" aria-label="Filter by category">
+            <button type="button" class="col-filter active" data-cat="all" role="tab" aria-selected="true">
+              <span>All Pieces</span>
+              <span class="col-filter-count" data-cat-count="all">6</span>
+            </button>
+            <button type="button" class="col-filter" data-cat="grillz" role="tab" aria-selected="false">
+              <span>Grillz</span>
+              <span class="col-filter-count" data-cat-count="grillz">2</span>
+            </button>
+            <button type="button" class="col-filter" data-cat="watches" role="tab" aria-selected="false">
+              <span>Timepieces</span>
+              <span class="col-filter-count" data-cat-count="watches">1</span>
+            </button>
+            <button type="button" class="col-filter" data-cat="rings" role="tab" aria-selected="false">
+              <span>Rings</span>
+              <span class="col-filter-count" data-cat-count="rings">1</span>
+            </button>
+            <button type="button" class="col-filter" data-cat="chains" role="tab" aria-selected="false">
+              <span>Chains</span>
+              <span class="col-filter-count" data-cat-count="chains">2</span>
+            </button>
+          </nav>
+        </div>
+
+        <!-- Availability -->
+        <div class="col-filter-group">
+          <div class="col-filter-label">Availability</div>
+          <button type="button" class="col-stock-row" id="inv-stock-toggle" aria-pressed="false">
+            <span class="col-stock-text">Ready to Dispatch</span>
+            <span class="col-switch" aria-hidden="true"><span class="col-switch-thumb"></span></span>
           </button>
         </div>
-      </div>
 
-      <!-- Product grid -->
-      <div class="col-grid" id="inventory-grid"></div>
-
-      <footer class="site-footer" aria-label="Maison VVS Footer">
-        <div class="footer-grid">
-          <div class="footer-brand">
-            <div class="footer-logo"><span class="brand-mark" aria-hidden="true">◆</span> MAISON VVS</div>
-            <p class="footer-tagline">Bespoke D-color VVS1 Moissanite high jewelry, hand-cast in solid 18K White Gold and 950 Platinum.</p>
-          </div>
-          <div class="footer-col">
-            <h4 class="footer-heading">Navigation</h4>
-            <a href="#home" data-nav="home">Home</a>
-            <a href="#collection" data-nav="collection">Collection</a>
-            <a href="#about" data-nav="about">About Us</a>
-            <a href="#contact" data-nav="contact">Contact</a>
-          </div>
-          <div class="footer-col">
-            <h4 class="footer-heading">Private Salons</h4>
-            <span>Miami Design District</span>
-            <span>New York SoHo Vault</span>
-            <span>By Private Appointment</span>
-          </div>
-          <div class="footer-col">
-            <h4 class="footer-heading">Provenance</h4>
-            <span>GRA Laser-Inscribed</span>
-            <span>2.65 Refractive Index</span>
-            <span>Insured Armored Courier</span>
+        <!-- Material (from actual INVENTORY.metal) -->
+        <div class="col-filter-group">
+          <div class="col-filter-label">Material</div>
+          <div class="col-radio-list" id="inv-material-filters" role="radiogroup" aria-label="Filter by material">
+            <button type="button" class="col-radio-opt active" data-metal="all" role="radio" aria-checked="true">
+              <span class="col-radio-dot" aria-hidden="true"></span>
+              <span>All Metals</span>
+            </button>
+            <button type="button" class="col-radio-opt" data-metal="18K White Gold" role="radio" aria-checked="false">
+              <span class="col-radio-dot" aria-hidden="true"></span>
+              <span>18K White Gold</span>
+            </button>
+            <button type="button" class="col-radio-opt" data-metal="950 Platinum" role="radio" aria-checked="false">
+              <span class="col-radio-dot" aria-hidden="true"></span>
+              <span>950 Platinum</span>
+            </button>
           </div>
         </div>
-        <div class="footer-bottom">
-          <span>© 2026 Maison VVS. All rights reserved.</span>
-          <span>18K White Gold · 950 Platinum · VVS1 Moissanite</span>
+
+        <!-- Price Range (from actual INVENTORY.price) -->
+        <div class="col-filter-group">
+          <div class="col-filter-label">Price Range</div>
+          <div class="col-radio-list" id="inv-price-filters" role="radiogroup" aria-label="Filter by price range">
+            <button type="button" class="col-radio-opt active" data-price="all" role="radio" aria-checked="true">
+              <span class="col-radio-dot" aria-hidden="true"></span>
+              <span>All Allocations</span>
+            </button>
+            <button type="button" class="col-radio-opt" data-price="under-8000" role="radio" aria-checked="false">
+              <span class="col-radio-dot" aria-hidden="true"></span>
+              <span>Under $8,000</span>
+            </button>
+            <button type="button" class="col-radio-opt" data-price="8000-9500" role="radio" aria-checked="false">
+              <span class="col-radio-dot" aria-hidden="true"></span>
+              <span>$8,000 – $9,500</span>
+            </button>
+            <button type="button" class="col-radio-opt" data-price="9500-plus" role="radio" aria-checked="false">
+              <span class="col-radio-dot" aria-hidden="true"></span>
+              <span>$9,500+</span>
+            </button>
+          </div>
         </div>
-      </footer>
+
+        <button type="button" class="col-reset-btn" id="inv-reset-filters" hidden>Reset all filters</button>
+
+        <div class="col-drawer-foot">
+          <button type="button" class="col-drawer-apply" id="col-drawer-apply">View Pieces</button>
+        </div>
+      </aside>
+
+      <!-- RIGHT AREA: Product Catalog -->
+      <main class="col-main">
+        <!-- Compact Topbar -->
+        <header class="col-topbar">
+          <div class="col-topbar-left">
+            <button type="button" class="col-mobile-filter-btn" id="col-mobile-filter-btn" aria-label="Open filters" aria-expanded="false" aria-controls="col-sidebar">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/></svg>
+              <span>Filters</span>
+              <span class="col-mobile-filter-badge" id="col-mobile-filter-badge" hidden>0</span>
+            </button>
+            <div class="col-title-group">
+              <h2 class="col-title" id="inventory-title">The Collection</h2>
+              <span class="col-count" id="inventory-count">6 pieces</span>
+            </div>
+          </div>
+
+          <div class="col-topbar-right">
+            <select class="col-sort" id="inv-sort" aria-label="Sort inventory">
+              <option value="featured">Sort: Featured</option>
+              <option value="price-desc">Price: High to Low</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="carat-desc">Carats: High to Low</option>
+            </select>
+
+            <div class="col-view-toggle" id="col-view-toggle" role="group" aria-label="Catalog layout">
+              <button type="button" class="col-view-btn active" data-view="grid" aria-label="Grid view" aria-pressed="true" title="Grid view">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+                  <rect x="1.5" y="1.5" width="5" height="5" rx="1"/>
+                  <rect x="9.5" y="1.5" width="5" height="5" rx="1"/>
+                  <rect x="1.5" y="9.5" width="5" height="5" rx="1"/>
+                  <rect x="9.5" y="9.5" width="5" height="5" rx="1"/>
+                </svg>
+              </button>
+              <button type="button" class="col-view-btn" data-view="list" aria-label="List view" aria-pressed="false" title="List view">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true">
+                  <line x1="2" y1="3.5" x2="14" y2="3.5"/>
+                  <line x1="2" y1="8" x2="14" y2="8"/>
+                  <line x1="2" y1="12.5" x2="14" y2="12.5"/>
+                </svg>
+              </button>
+            </div>
+
+            <button type="button" class="col-close" id="inventory-close" aria-label="Close collection">
+              <svg width="13" height="13" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <line x1="1" y1="1" x2="13" y2="13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                <line x1="13" y1="1" x2="1" y2="13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <!-- Mobile Horizontal Category Strip -->
+        <div class="col-mobile-cats" id="col-mobile-cats" role="tablist" aria-label="Quick categories">
+          <button type="button" class="col-mobile-cat active" data-cat="all">All Pieces</button>
+          <button type="button" class="col-mobile-cat" data-cat="grillz">Grillz</button>
+          <button type="button" class="col-mobile-cat" data-cat="watches">Timepieces</button>
+          <button type="button" class="col-mobile-cat" data-cat="rings">Rings</button>
+          <button type="button" class="col-mobile-cat" data-cat="chains">Chains</button>
+        </div>
+
+        <!-- Product Grid -->
+        <div class="col-grid" id="inventory-grid"></div>
+
+        <footer class="site-footer col-footer" aria-label="Maison VVS Footer">
+          <div class="footer-grid">
+            <div class="footer-brand">
+              <div class="footer-logo"><span class="brand-mark" aria-hidden="true">◆</span> MAISON VVS</div>
+              <p class="footer-tagline">Bespoke D-color VVS1 Moissanite high jewelry, hand-cast in solid 18K White Gold and 950 Platinum.</p>
+            </div>
+            <div class="footer-col">
+              <h4 class="footer-heading">Navigation</h4>
+              <a href="#home" data-nav="home">Home</a>
+              <a href="#collection" data-nav="collection">Collection</a>
+              <a href="#about" data-nav="about">About Us</a>
+              <a href="#contact" data-nav="contact">Contact</a>
+            </div>
+            <div class="footer-col">
+              <h4 class="footer-heading">Private Salons</h4>
+              <span>Miami Design District</span>
+              <span>New York SoHo Vault</span>
+              <span>By Private Appointment</span>
+            </div>
+            <div class="footer-col">
+              <h4 class="footer-heading">Provenance</h4>
+              <span>GRA Laser-Inscribed</span>
+              <span>2.65 Refractive Index</span>
+              <span>Insured Armored Courier</span>
+            </div>
+          </div>
+          <div class="footer-bottom">
+            <span>© 2026 Maison VVS. All rights reserved.</span>
+            <span>18K White Gold · 950 Platinum · VVS1 Moissanite</span>
+          </div>
+        </footer>
+      </main>
     </div>
   </section>
 
