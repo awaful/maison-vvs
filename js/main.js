@@ -1120,6 +1120,22 @@ function renderInventory() {
       openPieceDossier(el.getAttribute('data-inv-dossier'));
     });
   });
+
+  if (!prefersReducedMotion) {
+    inventoryGrid.querySelectorAll('.col-card-stage').forEach((stage) => {
+      const img = stage.querySelector('.col-card-img');
+      if (!img) return;
+      stage.addEventListener('pointermove', (e) => {
+        const r = stage.getBoundingClientRect();
+        const nx = ((e.clientX - r.left) / r.width - 0.5) * 2;
+        const ny = ((e.clientY - r.top) / r.height - 0.5) * 2;
+        img.style.transform = `perspective(700px) rotateY(${(nx * 8).toFixed(2)}deg) rotateX(${(-ny * 6).toFixed(2)}deg) scale(1.06) translateY(-3px)`;
+      });
+      stage.addEventListener('pointerleave', () => {
+        img.style.transform = '';
+      });
+    });
+  }
 }
 
 function openTabOverlay(tabName, subjectPreset) {
@@ -1156,7 +1172,7 @@ function openTabOverlay(tabName, subjectPreset) {
   if (!targetEl) return;
 
   body.classList.add('inventory-open');
-  body.classList.toggle('collection-light', tabName === 'collection');
+  body.classList.toggle('collection-light', tabName === 'collection' || tabName === 'about' || tabName === 'contact');
   setActiveNav(tabName);
   targetEl.hidden = false;
   targetEl.scrollTop = 0;
