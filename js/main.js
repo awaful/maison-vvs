@@ -1063,6 +1063,10 @@ function openTabOverlay(tabName, subjectPreset) {
   targetEl.scrollTop = 0;
   requestAnimationFrame(() => {
     targetEl.classList.add('open');
+    if (tabName === 'collection') {
+      updateFilterIndicator();
+      setTimeout(updateFilterIndicator, 60);
+    }
   });
 }
 
