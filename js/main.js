@@ -1121,7 +1121,29 @@ function renderInventory() {
     });
   });
 
-  /* Card tilt removed â€” pure CSS hover handles lift + shadow for cleaner animation */
+  const isTouchDevice = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+  if (!prefersReducedMotion && !isTouchDevice) {
+    inventoryGrid.querySelectorAll('.col-card').forEach((card) => {
+      card.addEventListener('mousemove', (e) => {
+        card.style.transitionDelay = '0ms';
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+
+        const normCardX = (x / rect.width - 0.5) * 2;
+        const normCardY = (y / rect.height - 0.5) * 2;
+
+        const tiltX = -normCardY * 12;
+        const tiltY = normCardX * 14;
+
+        card.style.transform = `perspective(1000px) rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg) translateY(-8px) scale(1.02)`;
+      });
+
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0px) scale(1)';
+      });
+    });
+  }
 }
 
 function openTabOverlay(tabName, subjectPreset) {
