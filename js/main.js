@@ -86,8 +86,8 @@ const figures = VARIANTS.map((v, i) => {
   };
 });
 
-const wordBackEl = null; // removed from new hero layout
-const wordFrontEl = null; // removed from new hero layout
+const wordBackEl = document.getElementById('word-back');
+const wordFrontEl = document.getElementById('word-front');
 const contactShadow = document.getElementById('contact-shadow');
 const sideSpec = document.getElementById('side-spec');
 const sideSpecLabel = document.getElementById('side-spec-label');
@@ -216,11 +216,22 @@ let frameHeight = 900;
 let frameTopU = 0;
 
 function computeScale() {
-  isPortrait = window.innerWidth < window.innerHeight && window.innerWidth <= 1100;
-  // Hero is now CSS-based (flex card), not a fixed 1440×900 frame.
-  // U=1 so all figure y_u/x_u values are direct pixel offsets.
-  U = 1;
-  document.documentElement.style.setProperty('--u', '1px');
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  isPortrait = vh > vw && vw <= 1100;
+  frameWidth = isPortrait ? 390 : 1440;
+  frameHeight = isPortrait ? 844 : 900;
+
+  U = Math.min(vw / frameWidth, vh / frameHeight);
+  document.documentElement.style.setProperty('--u', `${U}px`);
+
+  if (isPortrait) {
+    frameTopU = 0;
+  } else {
+    const renderedH = frameHeight * U;
+    frameTopU = Math.max(0, (vh - renderedH) / 2 / U);
+  }
+
 }
 
 /* ==========================================================================
@@ -304,14 +315,12 @@ function applyVariantContent(variant) {
   variantSpec.textContent = variant.spec;
   descEl.textContent = variant.desc;
   priceEl.textContent = formatPrice(variant.price);
-  if (sideSpecLabel) sideSpecLabel.textContent = variant.sideLabel;
-  if (sideSpecValue) sideSpecValue.textContent = variant.sideValue;
-  if (sideSpecMeta) sideSpecMeta.textContent = variant.sideMeta;
+  sideSpecLabel.textContent = variant.sideLabel;
+  sideSpecValue.textContent = variant.sideValue;
+  sideSpecMeta.textContent = variant.sideMeta;
+  wordBackEl.textContent = variant.wordBack;
+  wordFrontEl.textContent = variant.wordFront;
   updateDots(VARIANTS.indexOf(variant));
-  updateHeroVariantTabs(VARIANTS.indexOf(variant));
-  // Update stage aura color without touching global --bg
-  const aura = document.getElementById('hero-stage-aura');
-  if (aura) aura.style.background = `radial-gradient(62% 58% at 50% 46%, ${variant.glow} 0%, transparent 72%)`;
 }
 
 function setShadowProgress(opacity) {
@@ -325,10 +334,8 @@ function setShadowProgress(opacity) {
    ========================================================================== */
 async function dropInProduct(idx, duration = 950) {
   const f = figures[idx];
-  // Use actual stage height for coordinate system (U=1 so values are px)
-  const stageEl = document.getElementById('product-stage');
-  const stageH = stageEl ? stageEl.getBoundingClientRect().height : 480;
-  const startY = -(stageH + 60);
+  const baseline = isPortrait ? 586 : 680;
+  const startY = -(baseline + frameTopU + 40);
   let prevY = startY;
 
   f.visible = true;
@@ -363,10 +370,8 @@ async function dropInProduct(idx, duration = 950) {
 
 async function fallOutProduct(idx, duration = 700) {
   const f = figures[idx];
-  // Use actual stage height for coordinate system (U=1 so values are px)
-  const stageEl = document.getElementById('product-stage');
-  const stageH = stageEl ? stageEl.getBoundingClientRect().height : 480;
-  const endY = stageH + 100;
+  const baseline = isPortrait ? 586 : 680;
+  const endY = frameHeight + frameTopU - baseline + 760;
   let prevY = f.y_u;
 
   f.floating = false;
@@ -393,37 +398,42 @@ async function fallOutProduct(idx, duration = 700) {
   applyFigureTransform(idx);
 }
 
-async function sideSpecOut(duration = 500) {
-  if (!sideSpec) return;
+async function sideSpecOut(duration = 850) {
   await tween(duration, (eased) => {
+    const x = -28 * (1 - eased);
+    const scale = 0.88 + 0.12 * eased;
     sideSpec.style.opacity = eased.toFixed(3);
-    sideSpec.style.transform = `translate3d(0, ${6 * (1 - eased)}px, 0)`;
+    sideSpec.style.transform = `translate3d(${x * U}px, 0, 0) scale(${scale.toFixed(3)})`;
   }, 'out3');
 }
 
-async function sideSpecIn(duration = 300) {
-  if (!sideSpec) return;
+async function sideSpecIn(duration = 480) {
   await tween(duration, (eased) => {
+    const x = -28 * eased;
+    const scale = 1 - 0.12 * eased;
     sideSpec.style.opacity = (1 - eased).toFixed(3);
-    sideSpec.style.transform = `translate3d(0, ${-6 * eased}px, 0)`;
+    sideSpec.style.transform = `translate3d(${x * U}px, 0, 0) scale(${scale.toFixed(3)})`;
   }, 'io2');
 }
 
 async function swapVariantText(nextVariant) {
-  await tween(260, (eased) => {
+  await tween(320, (eased) => {
     variantSwap.style.opacity = (1 - eased).toFixed(3);
-    variantSwap.style.transform = `translate3d(0, ${-8 * eased}px, 0)`;
-    if (descEl) descEl.style.opacity = (0.84 * (1 - eased)).toFixed(3);
-    if (sideSpec) sideSpec.style.opacity = (1 - eased).toFixed(3);
+    variantSwap.style.transform = `translate3d(0, ${-10 * eased * U}px, 0)`;
+    wordBackEl.style.opacity = (1 - eased).toFixed(3);
+    wordFrontEl.style.opacity = (0.92 * (1 - eased)).toFixed(3);
+    descEl.style.opacity = (0.84 * (1 - eased)).toFixed(3);
   }, 'in2');
 
   applyVariantContent(nextVariant);
 
-  await tween(550, (eased) => {
+  await tween(650, (eased) => {
+    const y = 12 * (1 - eased);
     variantSwap.style.opacity = eased.toFixed(3);
-    variantSwap.style.transform = `translate3d(0, ${8 * (1 - eased)}px, 0)`;
-    if (descEl) descEl.style.opacity = (0.84 * eased).toFixed(3);
-    if (sideSpec) sideSpec.style.opacity = eased.toFixed(3);
+    variantSwap.style.transform = `translate3d(0, ${y * U}px, 0)`;
+    wordBackEl.style.opacity = eased.toFixed(3);
+    wordFrontEl.style.opacity = (0.92 * eased).toFixed(3);
+    descEl.style.opacity = (0.84 * eased).toFixed(3);
   }, 'out3');
 }
 
@@ -455,6 +465,8 @@ async function switchVariant(direction) {
     applyFigureTransform(prevIndex);
     currentIndex = nextIndex;
     const v = VARIANTS[currentIndex];
+    document.documentElement.style.setProperty('--bg', v.bg);
+    document.documentElement.style.setProperty('--glow-color', v.glow);
     applyVariantContent(v);
     figures[currentIndex].visible = true;
     applyFigureTransform(currentIndex);
@@ -478,8 +490,10 @@ async function switchVariant(direction) {
   await wait(260);
   const fallPromise = fallOutProduct(prevIndex, 700);
 
-  // 3. Typography cross-fade (620ms) — aura color handled inside applyVariantContent
+  // 3. Background & typography cross-fade (620ms)
   await wait(360);
+  document.documentElement.style.setProperty('--bg', nextVariant.bg);
+  document.documentElement.style.setProperty('--glow-color', nextVariant.glow);
   const textPromise = swapVariantText(nextVariant);
 
   // 4. New piece enters from above while old finishes leaving (820ms)
@@ -1311,10 +1325,11 @@ async function runIntro() {
     body.classList.remove('pre');
     document.querySelectorAll('.rise').forEach((el) => {
       el.style.opacity = '1';
-      el.style.transform = '';
     });
-    if (descEl) { descEl.style.opacity = '0.84'; descEl.style.transform = ''; }
-    if (sideSpec) { sideSpec.style.opacity = '1'; sideSpec.style.transform = ''; }
+    wordBackEl.style.opacity = '1';
+    wordFrontEl.style.opacity = '0.92';
+    descEl.style.opacity = '0.84';
+    sideSpec.style.opacity = '1';
     figures[0].visible = true;
     figures[0].y_u = 0;
     applyFigureTransform(0);
@@ -1324,45 +1339,65 @@ async function runIntro() {
 
   isBusy = true;
   const riseEls = Array.from(document.querySelectorAll('.rise'));
-
-  // Set initial hidden state before removing .pre
   riseEls.forEach((el) => {
     el.style.opacity = '0';
-    el.style.transform = 'translate3d(0, 16px, 0)';
+    el.style.transform = `translate3d(0, ${16 * U}px, 0)`;
   });
-  if (descEl) { descEl.style.opacity = '0'; descEl.style.transform = 'translate3d(0, 10px, 0)'; }
-  if (sideSpec) { sideSpec.style.opacity = '0'; sideSpec.style.transform = 'translate3d(0, 6px, 0)'; }
+
+  const backOffX = -(108 + 520);
+  const frontOffX = 620;
+  wordBackEl.style.opacity = '0';
+  wordBackEl.style.transform = `translate3d(${backOffX * U}px, 0, 0)`;
+  wordFrontEl.style.opacity = '0';
+  wordFrontEl.style.transform = `translate3d(${frontOffX * U}px, 0, 0)`;
+  descEl.style.opacity = '0';
+  descEl.style.transform = `translate3d(0, ${10 * U}px, 0)`;
 
   body.classList.remove('pre');
 
-  // 0ms: Nav + info panel UI elements rise up
+  // 0ms: UI rise
   tween(800, (eased) => {
-    const y = 16 * (1 - eased);
+    const y = 16 * (1 - eased) * U;
     riseEls.forEach((el) => {
       el.style.opacity = eased.toFixed(3);
       el.style.transform = `translate3d(0, ${y}px, 0)`;
     });
   }, 'out3');
 
-  // 400ms: Product drops in from above
-  await wait(400);
+  // 300ms: Back headline word from left
+  wait(300).then(() => {
+    tween(950, (eased, raw) => {
+      const x = backOffX * (1 - eased) * U;
+      wordBackEl.style.transform = `translate3d(${x}px, 0, 0)`;
+      wordBackEl.style.opacity = Math.min(1, EASINGS.out3(raw) * 1.15).toFixed(3);
+    }, 'out4');
+  });
+
+  // 1000ms: Front headline word from right + Product 01 drops in
+  wait(1000).then(() => {
+    tween(950, (eased, raw) => {
+      const x = frontOffX * (1 - eased) * U;
+      wordFrontEl.style.transform = `translate3d(${x}px, 0, 0)`;
+      wordFrontEl.style.opacity = Math.min(0.92, EASINGS.out3(raw) * 1.07).toFixed(3);
+    }, 'out4');
+  });
+
+  await wait(1000);
   const dropDone = dropInProduct(0, 1000);
 
-  // 600ms: Description + spec panel fade up
-  wait(200).then(() => {
+  // 1500ms: Description fades in
+  wait(500).then(() => {
     tween(900, (eased) => {
-      if (descEl) {
-        descEl.style.opacity = (0.84 * eased).toFixed(3);
-        descEl.style.transform = `translate3d(0, ${10 * (1 - eased)}px, 0)`;
-      }
-      if (sideSpec) {
-        sideSpec.style.opacity = eased.toFixed(3);
-        sideSpec.style.transform = `translate3d(0, ${6 * (1 - eased)}px, 0)`;
-      }
+      descEl.style.opacity = (0.84 * eased).toFixed(3);
+      descEl.style.transform = `translate3d(0, ${10 * (1 - eased) * U}px, 0)`;
     }, 'out3');
   });
 
   await dropDone;
+
+  // 2450ms: Secondary provenance element slides out
+  await wait(450);
+  await sideSpecOut(850);
 
   isBusy = false;
   if (queuedBuy) {
@@ -1471,35 +1506,6 @@ window.addEventListener('keydown', (e) => {
     e.preventDefault();
     switchVariant(1);
   }
-});
-
-/* ==========================================================================
-   HERO VARIANT TABS
-   ========================================================================== */
-function updateHeroVariantTabs(idx) {
-  document.querySelectorAll('.hero-variant-tab').forEach((btn, i) => {
-    btn.classList.toggle('active', i === idx);
-    btn.setAttribute('aria-selected', String(i === idx));
-  });
-}
-
-document.querySelectorAll('.hero-variant-tab').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    const idx = parseInt(btn.getAttribute('data-hero-variant'), 10);
-    if (idx === currentIndex || isBusy) return;
-    clearAutoplay();
-    const prevIdx = currentIndex;
-    currentIndex = idx;
-    isBusy = true;
-    swapVariantText(VARIANTS[idx]);
-    Promise.all([
-      fallOutProduct(prevIdx, 600),
-      wait(300).then(() => dropInProduct(idx, 850)),
-    ]).then(() => {
-      isBusy = false;
-      scheduleAutoplay();
-    });
-  });
 });
 
 /* ==========================================================================
