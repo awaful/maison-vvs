@@ -640,7 +640,14 @@ async function triggerAddToCart() {
 /* ==========================================================================
    VAULT DRAWER, INVENTORY ARCHIVE & LUXURY MODALS
    ========================================================================== */
-const INVENTORY = [
+let CATEGORIES = [
+  { id: 'grillz', name: 'Grillz' },
+  { id: 'watches', name: 'Timepieces' },
+  { id: 'rings', name: 'Rings' },
+  { id: 'chains', name: 'Chains' },
+];
+
+let INVENTORY = [
   {
     sku: 'MVVS-GRZ-01',
     id: 'grillz',
@@ -810,9 +817,10 @@ function openPieceDossier(sku) {
     <div class="dossier-spec-cell"><span>Certificate</span><strong>${item.certId}</strong></div>
     <div class="dossier-spec-cell"><span>Allocation</span><strong>${item.dispatch}</strong></div>
   `;
-  dossierShowcase.textContent = item.variantIndex !== null ? 'View in Showcase' : 'Request Bespoke';
-  dossierAdd.disabled = item.stock === 0;
-  dossierAdd.textContent = item.stock === 0 ? 'Allocated' : 'Reserve in Vault';
+  dossierShowcase.textContent = item.variantIndex !== null && item.variantIndex !== undefined ? 'View in Showcase' : 'Request Bespoke';
+  const isSold = item.status === 'sold' || item.stock === 0;
+  dossierAdd.disabled = isSold;
+  dossierAdd.textContent = isSold ? 'Sold Out' : 'Reserve in Vault';
 
   invDossier.hidden = false;
   requestAnimationFrame(() => {
@@ -1053,13 +1061,14 @@ function renderInventory() {
     return;
   }
 
-  const catLabels = { grillz: 'Grillz', watches: 'Timepieces', rings: 'Rings', chains: 'Chains' };
+  const catLabels = {};
+  CATEGORIES.forEach((c) => { catLabels[c.id] = c.name; });
 
   inventoryGrid.innerHTML = list
     .map((item, idx) => {
-      const stockClass = item.stock === 0 ? 'out' : item.stock === 1 ? 'low' : '';
-      const stockText =
-        item.stock === 0 ? 'Allocated' : item.stock === 1 ? '1 of 1' : `${item.stock} Available`;
+      const isSold = item.status === 'sold' || item.stock === 0;
+      const stockClass = isSold ? 'out' : item.stock === 1 ? 'low' : '';
+      const stockText = isSold ? 'Sold' : item.stock === 1 ? '1 of 1' : `${item.stock} Available`;
       const delay = prefersReducedMotion ? 0 : Math.min(idx * 45, 270);
 
       return `
@@ -1077,13 +1086,13 @@ function renderInventory() {
               </span>
             </div>
             <h3 class="col-card-name">${item.name}</h3>
-            <div class="col-card-spec">${item.metal} · ${item.carats} CT · ${item.clarity}</div>
+            <div class="col-card-spec">${item.metal}${item.carats ? ` · ${item.carats} CT` : ''}${item.clarity ? ` · ${item.clarity}` : ''}</div>
             <div class="col-card-foot">
               <span class="col-card-price">${formatPrice(item.price)}</span>
               <div class="col-card-actions">
                 <button type="button" class="col-btn-dossier" data-inv-dossier="${item.sku}">Details</button>
-                <button type="button" class="col-btn-reserve" data-inv-add="${item.sku}" ${item.stock === 0 ? 'disabled' : ''}>
-                  ${item.stock === 0 ? 'Sold' : 'Reserve'}
+                <button type="button" class="col-btn-reserve" data-inv-add="${item.sku}" ${isSold ? 'disabled' : ''}>
+                  ${isSold ? 'Sold' : 'Reserve'}
                 </button>
               </div>
             </div>
@@ -1171,7 +1180,10 @@ function openTabOverlay(tabName, subjectPreset) {
     }
   });
 
-  if (tabName === 'collection') renderInventory();
+  if (tabName === 'collection') {
+    renderInventory();
+    syncPublicInventory();
+  }
   if (tabName === 'contact' && subjectPreset && cpSubject) {
     cpSubject.value = subjectPreset;
   }
@@ -1881,3 +1893,87 @@ const failsafe = wait(4000);
 Promise.race([Promise.all([fontsReady, preloadImages]), failsafe]).then(() => {
   runIntro();
 });
+
+
+/* ==========================================================================
+   LIVE INVENTORY SYNC (CONNECTS PUBLIC SHOWROOM TO PERSISTENT BACKEND)
+   ========================================================================== */
+function syncCategoryAndMaterialFilters() {
+  if (inventoryFilters && CATEGORIES.length > 0) {
+    const html = [
+      `<button type="button" class="col-filter ${invCategory === 'all' ? 'active' : ''}" data-cat="all" role="tab" aria-selected="${invCategory === 'all'}">
+        <span>All Pieces</span>
+        <span class="col-filter-count" data-cat-count="all">${INVENTORY.length}</span>
+      </button>`,
+      ...CATEGORIES.map((c) => {
+        const active = invCategory === c.id;
+        return `<button type="button" class="col-filter ${active ? 'active' : ''}" data-cat="${c.id}" role="tab" aria-selected="${active}">
+          <span>${c.name}</span>
+          <span class="col-filter-count" data-cat-count="${c.id}">0</span>
+        </button>`;
+      }),
+    ].join('');
+    inventoryFilters.innerHTML = html;
+    inventoryFilters.querySelectorAll('[data-cat]').forEach((btn) => {
+      btn.addEventListener('click', () => setCollectionCategory(btn.getAttribute('data-cat')));
+    });
+  }
+
+  if (colMobileCats && CATEGORIES.length > 0) {
+    colMobileCats.innerHTML = [
+      `<button type="button" class="col-mobile-cat ${invCategory === 'all' ? 'active' : ''}" data-cat="all">All Pieces</button>`,
+      ...CATEGORIES.map((c) => `<button type="button" class="col-mobile-cat ${invCategory === c.id ? 'active' : ''}" data-cat="${c.id}">${c.name}</button>`),
+    ].join('');
+    colMobileCats.querySelectorAll('[data-cat]').forEach((btn) => {
+      btn.addEventListener('click', () => setCollectionCategory(btn.getAttribute('data-cat')));
+    });
+  }
+
+  if (invMaterialFilters) {
+    const metals = Array.from(new Set(INVENTORY.map((i) => i.metal).filter(Boolean)));
+    invMaterialFilters.innerHTML = [
+      `<button type="button" class="col-radio-opt ${invMetal === 'all' ? 'active' : ''}" data-metal="all" role="radio" aria-checked="${invMetal === 'all'}">
+        <span class="col-radio-dot" aria-hidden="true"></span>
+        <span>All Metals</span>
+      </button>`,
+      ...metals.map((m) => {
+        const active = invMetal === m;
+        return `<button type="button" class="col-radio-opt ${active ? 'active' : ''}" data-metal="${m}" role="radio" aria-checked="${active}">
+          <span class="col-radio-dot" aria-hidden="true"></span>
+          <span>${m}</span>
+        </button>`;
+      }),
+    ].join('');
+    invMaterialFilters.querySelectorAll('[data-metal]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        invMetal = btn.getAttribute('data-metal');
+        invMaterialFilters.querySelectorAll('[data-metal]').forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('active', active);
+          b.setAttribute('aria-checked', String(active));
+        });
+        renderInventory();
+      });
+    });
+  }
+}
+
+async function syncPublicInventory() {
+  try {
+    const res = await fetch('/api/inventory', { cache: 'no-store' });
+    if (!res.ok) return;
+    const data = await res.json();
+    if (Array.isArray(data.categories) && data.categories.length > 0) {
+      CATEGORIES = data.categories;
+    }
+    if (Array.isArray(data.products)) {
+      INVENTORY = data.products;
+    }
+    syncCategoryAndMaterialFilters();
+    renderInventory();
+  } catch (_) {
+    // Fallback to embedded catalog if offline
+  }
+}
+
+syncPublicInventory();
