@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GL Studio — Inventory Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+  <!-- Auth Gate -->
+  <div id="auth-screen" class="auth-screen" hidden>
+    <div class="auth-card">
+      <div class="auth-brand">
+        <span class="brand-mark" aria-hidden="true">◆</span>
+        <span>GL STUDIO</span>
+      </div>
+      <h1 class="auth-title">Inventory Administration</h1>
+      <p class="auth-subtitle">Sign in to manage pieces, pricing, and availability.</p>
+
+      <form id="login-form" class="auth-form" novalidate>
+        <div class="field">
+          <label for="login-username">Username</label>
+          <input id="login-username" name="username" type="text" autocomplete="username" placeholder="admin" required>
+        </div>
+        <div class="field">
+          <label for="login-password">Password</label>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Enter password" required>
+        </div>
+        <div id="login-error" class="form-error" role="alert" hidden></div>
+        <button type="submit" id="login-submit" class="btn btn-primary btn-full">Sign In</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin Shell -->
+  <div id="admin-app" class="admin-app" hidden>
+    <!-- Mobile Topbar -->
+    <header class="mobile-header">
+      <button type="button" id="mobile-menu-btn" class="icon-btn" aria-label="Open menu">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+      </button>
+      <div class="mobile-brand"><span class="brand-mark">◆</span> GL STUDIO</div>
+      <a href="/" target="_blank" rel="noopener" class="mobile-store-link">Storefront</a>
+    </header>
+
+    <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+
+    <!-- Slim Left Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Admin navigation">
+      <div class="sidebar-top">
+        <div class="sidebar-brand">
+          <span class="brand-mark" aria-hidden="true">◆</span>
+          <span>GL STUDIO</span>
+        </div>
+        <span class="sidebar-env">Admin</span>
+      </div>
+
+      <nav class="sidebar-nav" role="navigation">
+        <button type="button" class="nav-item active" data-view="overview">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span>Overview</span>
+        </button>
+        <button type="button" class="nav-item" data-view="inventory">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+          <span>Inventory</span>
+        </button>
+        <button type="button" class="nav-item" data-view="add-product">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+          <span>Add Product</span>
+        </button>
+        <button type="button" class="nav-item" data-view="categories">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+          <span>Categories</span>
+        </button>
+        <button type="button" class="nav-item" data-view="settings">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <a href="/" target="_blank" rel="noopener" class="storefront-link">
+          <span>View Public Store</span>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        </a>
+        <div class="admin-profile">
+          <div class="profile-avatar" aria-hidden="true">GL</div>
+          <div class="profile-meta">
+            <strong id="admin-display-name">GL Studio Owner</strong>
+            <span id="admin-username">@admin</span>
+          </div>
+        </div>
+        <button type="button" id="logout-btn" class="logout-btn">Log Out</button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+      <!-- OVERVIEW VIEW -->
+      <section id="view-overview" class="view-section">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Overview</h1>
+            <p class="page-subtitle">Current inventory state across the GL Studio catalog.</p>
+          </div>
+          <button type="button" class="btn btn-primary" id="overview-add-btn">+ Add Product</button>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-label">Total Products</span>
+            <strong class="stat-value" id="stat-total">0</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Available</span>
+            <strong class="stat-value" id="stat-available">0</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Sold</span>
+            <strong class="stat-value" id="stat-sold">0</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Added (Last 7 Days)</span>
+            <strong class="stat-value" id="stat-recent">0</strong>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Recently Added Pieces</h2>
+            <button type="button" class="btn-link" id="overview-view-all">View all inventory</button>
+          </div>
+          <div id="recent-list" class="recent-list"></div>
+        </div>
+      </section>
+
+      <!-- INVENTORY VIEW -->
+      <section id="view-inventory" class="view-section" hidden>
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Inventory</h1>
+            <p class="page-subtitle" id="inv-summary-text">Manage every piece in the showroom.</p>
+          </div>
+          <button type="button" class="btn btn-primary" id="inv-add-btn">+ Add Product</button>
+        </div>
+
+        <div class="toolbar">
+          <div class="search-box">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>
+            <input type="search" id="inv-search" placeholder="Search by product name or SKU...">
+          </div>
+          <div class="toolbar-filters">
+            <select id="inv-filter-cat" aria-label="Filter by category">
+              <option value="all">All Categories</option>
+            </select>
+            <select id="inv-filter-status" aria-label="Filter by availability">
+              <option value="all">All Statuses</option>
+              <option value="available">Available</option>
+              <option value="sold">Sold</option>
+              <option value="draft">Draft</option>
+            </select>
+            <select id="inv-sort" aria-label="Sort products">
+              <option value="newest">Sort: Newest</option>
+              <option value="oldest">Sort: Oldest</option>
+              <option value="price-desc">Price: High to Low</option>
+              <option value="price-asc">Price: Low to High</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="panel table-panel">
+          <div class="table-wrap">
+            <table class="inv-table">
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>SKU</th>
+                  <th>Category</th>
+                  <th>Price</th>
+                  <th>Status</th>
+                  <th>Date Added</th>
+                  <th class="th-actions">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="inv-table-body"></tbody>
+            </table>
+          </div>
+          <div id="inv-empty" class="empty-state" hidden>
+            <p>No jewelry pieces match your current filters.</p>
+            <button type="button" class="btn btn-secondary" id="inv-reset-btn">Clear Filters</button>
+          </div>
+          <div id="inv-pagination" class="pagination" hidden>
+            <span id="pag-info" class="pag-info"></span>
+            <div class="pag-btns">
+              <button type="button" id="pag-prev" class="btn btn-secondary btn-sm">Previous</button>
+              <button type="button" id="pag-next" class="btn btn-secondary btn-sm">Next</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ADD / EDIT PRODUCT VIEW -->
+      <section id="view-product-form" class="view-section" hidden>
+        <div class="page-head">
+          <div>
+            <h1 class="page-title" id="form-page-title">Add Product</h1>
+            <p class="page-subtitle" id="form-page-subtitle">Create a new piece for the GL Studio catalog.</p>
+          </div>
+          <button type="button" class="btn btn-secondary" id="form-back-btn">Back to Inventory</button>
+        </div>
+
+        <form id="product-form" class="product-form" novalidate>
+          <input type="hidden" id="pf-id">
+
+          <div class="form-grid">
+            <div class="form-col-main">
+              <!-- Section 1: Product Information -->
+              <div class="panel form-section">
+                <h2 class="section-heading">Product Information</h2>
+                <div class="field">
+                  <label for="pf-name">Product Name <span class="req">*</span></label>
+                  <input id="pf-name" type="text" placeholder="e.g. Emerald Cut Signet Ring" required>
+                </div>
+                <div class="field">
+                  <label for="pf-desc">Description</label>
+                  <textarea id="pf-desc" rows="4" placeholder="Craftsmanship details, setting style, and stone cut..."></textarea>
+                </div>
+                <div class="field-row-3">
+                  <div class="field">
+                    <label for="pf-price">Price (USD) <span class="req">*</span></label>
+                    <input id="pf-price" type="number" min="0" step="1" placeholder="4500" required>
+                  </div>
+                  <div class="field">
+                    <label for="pf-category">Category <span class="req">*</span></label>
+                    <select id="pf-category" required></select>
+                  </div>
+                  <div class="field">
+                    <label for="pf-sku">SKU / Product ID</label>
+                    <input id="pf-sku" type="text" placeholder="Auto-generated">
+                  </div>
+                </div>
+              </div>
+
+              <!-- Section 2: Jewelry Specifications -->
+              <div class="panel form-section">
+                <h2 class="section-heading">Jewelry Specifications</h2>
+                <div class="field-row-3">
+                  <div class="field">
+                    <label for="pf-jewelry-type">Jewelry Type</label>
+                    <select id="pf-jewelry-type">
+                      <option value="Ring">Ring</option>
+                      <option value="Necklace">Necklace</option>
+                      <option value="Bracelet">Bracelet</option>
+                      <option value="Earrings">Earrings</option>
+                      <option value="Grillz">Grillz</option>
+                      <option value="Watch">Watch</option>
+                      <option value="Other">Other</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="pf-metal">Metal Type</label>
+                    <select id="pf-metal">
+                      <option value="18K White Gold">18K White Gold</option>
+                      <option value="18K Gold">18K Gold</option>
+                      <option value="14K Gold">14K Gold</option>
+                      <option value="10K Gold">10K Gold</option>
+                      <option value="950 Platinum">950 Platinum</option>
+                      <option value="Sterling Silver">Sterling Silver</option>
+                      <option value="Other">Other</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="pf-stone">Stone Type</label>
+                    <select id="pf-stone">
+                      <option value="Moissanite">Moissanite</option>
+                      <option value="Diamond">Diamond</option>
+                      <option value="Other">Other</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="field-row-2">
+                  <div class="field">
+                    <label for="pf-sizes">Available Sizes <span class="opt">(optional)</span></label>
+                    <input id="pf-sizes" type="text" placeholder='e.g. 7, 8, 9 or 20"'>
+                  </div>
+                  <div class="field">
+                    <label for="pf-carats">Carat Weight <span class="opt">(optional)</span></label>
+                    <input id="pf-carats" type="number" min="0" step="0.1" placeholder="e.g. 12.5">
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="pf-spec">Additional Specifications <span class="opt">(optional)</span></label>
+                  <input id="pf-spec" type="text" placeholder="e.g. D-Color VVS1 · 4-Prong Hand-Set · GRA Certified">
+                </div>
+              </div>
+            </div>
+
+            <div class="form-col-side">
+              <!-- Section 3: Product Images -->
+              <div class="panel form-section">
+                <h2 class="section-heading">Product Images</h2>
+                <div id="drop-zone" class="drop-zone" tabindex="0" role="button" aria-label="Upload product images">
+                  <input type="file" id="pf-file-input" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden>
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  <p><strong>Click to upload</strong> or drag and drop</p>
+                  <span>PNG, JPG, WEBP up to 10MB</span>
+                </div>
+                <div id="image-previews" class="image-previews"></div>
+              </div>
+
+              <!-- Section 4: Availability -->
+              <div class="panel form-section">
+                <h2 class="section-heading">Availability</h2>
+                <div class="segmented" role="radiogroup" aria-label="Product availability">
+                  <button type="button" class="seg-btn active" data-status="available">Available</button>
+                  <button type="button" class="seg-btn" data-status="sold">Sold</button>
+                </div>
+                <p class="field-hint">Available pieces appear immediately on the public storefront. Sold pieces display as Sold Out.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-actions-bar">
+            <button type="button" class="btn btn-secondary" id="pf-cancel-btn">Cancel</button>
+            <div class="form-actions-right">
+              <button type="button" class="btn btn-secondary" id="pf-draft-btn">Save as Draft</button>
+              <button type="submit" class="btn btn-primary" id="pf-save-btn">Save Product</button>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <!-- CATEGORIES VIEW -->
+      <section id="view-categories" class="view-section" hidden>
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Categories</h1>
+            <p class="page-subtitle">Organize collections shown in the storefront sidebar.</p>
+          </div>
+        </div>
+
+        <div class="panel cat-add-panel">
+          <form id="cat-add-form" class="cat-add-form">
+            <input id="cat-new-name" type="text" placeholder="New category name (e.g. Pendants)" required>
+            <button type="submit" class="btn btn-primary">Add Category</button>
+          </form>
+        </div>
+
+        <div class="panel table-panel">
+          <table class="inv-table">
+            <thead>
+              <tr>
+                <th>Category Name</th>
+                <th>Products</th>
+                <th class="th-actions">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="cat-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SETTINGS VIEW -->
+      <section id="view-settings" class="view-section" hidden>
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Settings</h1>
+            <p class="page-subtitle">Manage administrator security and storefront access.</p>
+          </div>
+        </div>
+
+        <div class="settings-grid">
+          <div class="panel form-section">
+            <h2 class="section-heading">Change Admin Password</h2>
+            <form id="password-form" class="settings-form" novalidate>
+              <div class="field">
+                <label for="pw-current">Current Password</label>
+                <input id="pw-current" type="password" required>
+              </div>
+              <div class="field">
+                <label for="pw-new">New Password</label>
+                <input id="pw-new" type="password" minlength="6" placeholder="Minimum 6 characters" required>
+              </div>
+              <div class="field">
+                <label for="pw-confirm">Confirm New Password</label>
+                <input id="pw-confirm" type="password" minlength="6" required>
+              </div>
+              <button type="submit" class="btn btn-primary" id="pw-save-btn">Update Password</button>
+            </form>
+          </div>
+
+          <div class="panel form-section">
+            <h2 class="section-heading">Storefront Integration</h2>
+            <p class="settings-copy">All inventory updates, availability changes, uploaded photography, and categories sync directly to the live GL Studio public showroom.</p>
+            <a href="/" target="_blank" rel="noopener" class="btn btn-secondary">Open Public Website</a>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Confirmation / Reassign Modal -->
+  <div id="confirm-backdrop" class="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <h3 id="modal-title" class="modal-title">Confirm Action</h3>
+      <p id="modal-message" class="modal-message"></p>
+      <div id="modal-extra" class="modal-extra" hidden></div>
+      <div class="modal-actions">
+        <button type="button" id="modal-cancel" class="btn btn-secondary">Cancel</button>
+        <button type="button" id="modal-confirm" class="btn btn-danger">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+
+  <script src="/admin/admin.js"></script>
+</body>
+</html>
