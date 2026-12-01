@@ -1085,6 +1085,17 @@ a {
 /* ==========================================================================
    RESPONSIVE (MOBILE / TABLET)
    ========================================================================== */
+@media (max-width: 1024px) {
+  .main-content {
+    padding: 28px 24px 48px;
+  }
+
+  .form-grid {
+    grid-template-columns: 1.3fr 1fr;
+    gap: 16px;
+  }
+}
+
 @media (max-width: 960px) {
   .stats-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1111,7 +1122,9 @@ a {
     justify-content: space-between;
     height: 56px;
     padding: 0 16px;
-    background: var(--surface);
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
     border-bottom: 1px solid var(--border);
     position: sticky;
     top: 0;
@@ -1119,6 +1132,9 @@ a {
   }
 
   .mobile-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     font-size: 12.5px;
     font-weight: 600;
     letter-spacing: 0.14em;
@@ -1127,17 +1143,21 @@ a {
   .mobile-store-link {
     font-size: 12.5px;
     font-weight: 500;
-    color: var(--muted);
+    color: var(--ink);
+    padding: 6px 10px;
+    border-radius: 7px;
+    background: var(--bg);
   }
 
   .icon-btn {
-    width: 34px;
-    height: 34px;
+    width: 36px;
+    height: 36px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     border-radius: 8px;
     border: 1px solid var(--border);
+    background: var(--surface);
   }
 
   .sidebar {
@@ -1145,13 +1165,219 @@ a {
     left: 0;
     top: 0;
     bottom: 0;
-    transform: translateX(-102%);
+    width: min(272px, 84vw);
+    transform: translateX(-104%);
     transition: transform 0.28s var(--ease);
     box-shadow: 12px 0 32px rgba(0, 0, 0, 0.12);
+    padding-bottom: max(20px, env(safe-area-inset-bottom));
   }
 
   .sidebar.open {
     transform: translateX(0);
+  }
+
+  .main-content {
+    padding: 20px 16px max(48px, env(safe-area-inset-bottom));
+  }
+
+  .page-head {
+    margin-bottom: 18px;
+    align-items: center;
+  }
+
+  .page-title {
+    font-size: 21px;
+  }
+
+  /* Prevent iOS Safari auto-zoom on input focus */
+  .field input,
+  .field select,
+  .field textarea,
+  .search-box input,
+  .toolbar-filters select,
+  .cat-add-form input {
+    font-size: 16px;
+  }
+
+  /* Toolbar full-width stacking */
+  .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .search-box {
+    min-width: 0;
+    max-width: none;
+    width: 100%;
+  }
+
+  .search-box input {
+    height: 40px;
+  }
+
+  .toolbar-filters {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .toolbar-filters select {
+    width: 100%;
+    height: 38px;
+    font-size: 13.5px;
+  }
+
+  .toolbar-filters select#inv-sort {
+    grid-column: 1 / -1;
+  }
+
+  /* Transform Inventory & Category tables into clean mobile cards */
+  .table-wrap {
+    overflow-x: visible;
+  }
+
+  .inv-table,
+  .inv-table tbody {
+    display: block;
+    width: 100%;
+  }
+
+  .inv-table thead {
+    display: none;
+  }
+
+  .inv-table tbody tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px 12px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .inv-table tbody tr:last-child {
+    border-bottom: none;
+  }
+
+  .inv-table td {
+    display: block;
+    padding: 0;
+    border-bottom: none;
+  }
+
+  /* Inventory row layout: Product spans full width, then metadata, then actions */
+  #view-inventory .inv-table td:nth-child(1) {
+    grid-column: 1 / -1;
+    margin-bottom: 4px;
+  }
+
+  #view-inventory .inv-table td:nth-child(2) {
+    grid-column: 1;
+    align-self: center;
+  }
+
+  #view-inventory .inv-table td:nth-child(4) {
+    grid-column: 2;
+    text-align: right;
+    align-self: center;
+    font-size: 15px;
+  }
+
+  #view-inventory .inv-table td:nth-child(3) {
+    grid-column: 1;
+    font-size: 12.5px;
+    color: var(--muted);
+    align-self: center;
+  }
+
+  #view-inventory .inv-table td:nth-child(5) {
+    grid-column: 2;
+    text-align: right;
+    align-self: center;
+  }
+
+  #view-inventory .inv-table td:nth-child(6) {
+    grid-column: 1 / -1;
+    font-size: 12px;
+    color: var(--subtle);
+  }
+
+  #view-inventory .inv-table td:nth-child(7) {
+    grid-column: 1 / -1;
+    margin-top: 6px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+
+  #view-inventory .row-actions {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr 1fr;
+    gap: 8px;
+    width: 100%;
+  }
+
+  /* Category row layout on mobile */
+  #view-categories .inv-table tbody tr {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+
+  #view-categories .inv-table td:nth-child(1) {
+    grid-column: 1;
+    font-size: 14.5px;
+  }
+
+  #view-categories .inv-table td:nth-child(2) {
+    grid-column: 2;
+    font-size: 12.5px;
+    color: var(--muted);
+    text-align: right;
+  }
+
+  #view-categories .inv-table td:nth-child(3) {
+    grid-column: 1 / -1;
+    margin-top: 6px;
+  }
+
+  #view-categories .row-actions {
+    justify-content: flex-start;
+  }
+
+  .action-btn {
+    height: 34px;
+    font-size: 12.5px;
+  }
+
+  /* Overview recent list on mobile */
+  .recent-row {
+    flex-wrap: wrap;
+    padding: 14px 16px;
+    gap: 10px 12px;
+  }
+
+  .recent-meta {
+    width: 100%;
+    justify-content: space-between;
+    padding-top: 6px;
+    border-top: 1px solid var(--border);
+  }
+
+  .pagination {
+    flex-direction: column;
+    gap: 10px;
+    align-items: stretch;
+    text-align: center;
+  }
+
+  .pag-btns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  /* Forms & Images */
+  .form-section {
+    padding: 18px 16px;
   }
 
   .field-row-3,
@@ -1164,10 +1390,51 @@ a {
     align-items: stretch;
     gap: 10px;
     position: static;
+    padding: 16px;
   }
 
   .form-actions-right {
     display: grid;
     grid-template-columns: 1fr 1fr;
+  }
+
+  .toast-stack {
+    left: 16px;
+    right: 16px;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    align-items: center;
+  }
+
+  .toast {
+    width: 100%;
+    text-align: center;
+  }
+}
+
+@media (max-width: 520px) {
+  .stats-grid {
+    gap: 10px;
+  }
+
+  .stat-card {
+    padding: 14px 16px;
+  }
+
+  .stat-value {
+    font-size: 24px;
+  }
+
+  .cat-add-form {
+    flex-direction: column;
+    max-width: none;
+  }
+
+  .cat-add-form .btn {
+    width: 100%;
+    height: 40px;
+  }
+
+  .auth-card {
+    padding: 28px 22px;
   }
 }
