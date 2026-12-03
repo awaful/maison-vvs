@@ -1623,7 +1623,7 @@ function openFittingModal() {
 function openConciergeModal() {
   openModal(
     'PRIVATE CLIENT',
-    'CJ The Jeweler Concierge',
+    'JoshJeweler Concierge',
     `<form id="concierge-form" class="modal-body" style="padding-top:0">
       <p>Direct access to our gemologists for custom carat weights, 18K/Platinum allocations, and insured armored delivery.</p>
       <div class="modal-field">
@@ -1652,7 +1652,7 @@ function openAtelierModal() {
   openModal(
     'THE ATELIER',
     'VVS1 Moissanite Provenance',
-    `<p>Every CJ The Jeweler creation is hand-cast in solid 18K White Gold or 950 Platinum and micro-pavé set under 40× stereo microscopes.</p>
+    `<p>Every JoshJeweler creation is hand-cast in solid 18K White Gold or 950 Platinum and micro-pavé set under 40× stereo microscopes.</p>
      <div class="atelier-grid">
        <div class="atelier-stat"><strong>2.65 RI</strong><span>Refractive index exceeding natural diamond fire</span></div>
        <div class="atelier-stat"><strong>D · VVS1</strong><span>Colorless clarity, GRA laser-inscribed</span></div>
