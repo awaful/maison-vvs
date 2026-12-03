@@ -92,7 +92,7 @@
 
   function showApp(user) {
     state.user = user;
-    document.getElementById('admin-display-name').textContent = user.displayName || 'CJ The Jeweler Owner';
+    document.getElementById('admin-display-name').textContent = user.displayName || 'JoshJeweler Owner';
     document.getElementById('admin-username').textContent = '@' + (user.username || 'admin');
     authScreen.hidden = true;
     adminApp.hidden = false;
@@ -446,7 +446,7 @@
   function generateSku(catId) {
     const prefix = (catId || 'GLS').slice(0, 3).toUpperCase();
     const num = Math.floor(100 + Math.random() * 900);
-    return `CJJ-${prefix}-${num}`;
+    return `JJW-${prefix}-${num}`;
   }
 
   function openProductForm(product) {
@@ -456,7 +456,7 @@
     document.getElementById('form-page-title').textContent = product ? 'Edit Product' : 'Add Product';
     document.getElementById('form-page-subtitle').textContent = product
       ? `Updating ${product.name} (${product.sku})`
-      : 'Create a new piece for the CJ The Jeweler catalog.';
+      : 'Create a new piece for the JoshJeweler catalog.';
 
     document.getElementById('pf-id').value = product ? product.id : '';
     document.getElementById('pf-name').value = product ? product.name || '' : '';
@@ -497,7 +497,7 @@
   document.getElementById('pf-category').addEventListener('change', (e) => {
     if (!state.editingId) {
       const skuInput = document.getElementById('pf-sku');
-      if (!skuInput.value || skuInput.value.startsWith('CJJ-')) {
+      if (!skuInput.value || skuInput.value.startsWith('JJW-')) {
         skuInput.value = generateSku(e.target.value);
       }
     }
