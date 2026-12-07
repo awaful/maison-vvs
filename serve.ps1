@@ -31,7 +31,7 @@ function Ensure-Database {
     $seed = @{
       admin = @{
         username = "admin"
-        displayName = "JoshJeweler Owner"
+        displayName = "Jewelry Owner"
         salt = $salt
         passwordHash = $passHash
       }
@@ -46,7 +46,7 @@ function Ensure-Database {
       products = @(
         @{
           id = "prod-01"
-          sku = "JJW-GRZ-01"
+          sku = "JWL-GRZ-01"
           slug = "grillz"
           category = "grillz"
           jewelryType = "Other"
@@ -74,7 +74,7 @@ function Ensure-Database {
         },
         @{
           id = "prod-02"
-          sku = "JJW-WTC-02"
+          sku = "JWL-WTC-02"
           slug = "watch"
           category = "watches"
           jewelryType = "Other"
@@ -102,7 +102,7 @@ function Ensure-Database {
         },
         @{
           id = "prod-03"
-          sku = "JJW-RNG-03"
+          sku = "JWL-RNG-03"
           slug = "ring"
           category = "rings"
           jewelryType = "Ring"
@@ -130,7 +130,7 @@ function Ensure-Database {
         },
         @{
           id = "prod-04"
-          sku = "JJW-CHN-04"
+          sku = "JWL-CHN-04"
           slug = "cuban-20"
           category = "chains"
           jewelryType = "Necklace"
@@ -158,7 +158,7 @@ function Ensure-Database {
         },
         @{
           id = "prod-05"
-          sku = "JJW-GRZ-05"
+          sku = "JWL-GRZ-05"
           slug = "grillz-top6"
           category = "grillz"
           jewelryType = "Other"
@@ -186,7 +186,7 @@ function Ensure-Database {
         },
         @{
           id = "prod-06"
-          sku = "JJW-CHN-06"
+          sku = "JWL-CHN-06"
           slug = "cuban-18"
           category = "chains"
           jewelryType = "Necklace"
@@ -384,7 +384,7 @@ Ensure-Database
 
 $listener = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Loopback, $port)
 $listener.Start()
-Write-Host "JoshJeweler Server + API running at http://127.0.0.1:$port/"
+Write-Host "Jewelry Server + API running at http://127.0.0.1:$port/"
 
 $mimeTypes = @{
   ".html" = "text/html; charset=utf-8"
@@ -535,7 +535,7 @@ try {
           $now = (Get-Date).ToUniversalTime().ToString("o")
           $newId = "prod-" + (New-RandomToken 6)
           $cat = if ($body.category) { [string]$body.category } else { "rings" }
-          $sku = if ($body.sku -and $body.sku.Trim()) { $body.sku.Trim() } else { "JJW-" + $cat.Substring(0, [Math]::Min(3, $cat.Length)).ToUpper() + "-" + (Get-Random -Minimum 100 -Maximum 999) }
+          $sku = if ($body.sku -and $body.sku.Trim()) { $body.sku.Trim() } else { "JWL-" + $cat.Substring(0, [Math]::Min(3, $cat.Length)).ToUpper() + "-" + (Get-Random -Minimum 100 -Maximum 999) }
           $imgs = if ($body.images -and $body.images.Count -gt 0) { @($body.images) } else { @("assets/ring.png") }
           $primaryImg = if ($body.img) { [string]$body.img } else { $imgs[0] }
           $status = if ($body.status -in @("available", "sold", "draft")) { [string]$body.status } else { "available" }
